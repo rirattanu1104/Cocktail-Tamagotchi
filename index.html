@@ -1,0 +1,3042 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>22 / COCKTAILS カクテルレシピ入力暗記シート（全66種・完全版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    input, button, select {
+      font-family: inherit;
+    }
+
+    /* Sticky Top Console */
+    .top-console {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 15, 18, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #27272a;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Tamagotchi Color LCD Screen */
+    .tama-lcd {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 58%, #fef08a 58%, #fde047 100%);
+      border: 3px solid #f59e0b;
+      box-shadow: inset 0 2px 6px rgba(14, 116, 144, 0.25), 0 0 12px rgba(245, 158, 11, 0.28);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .tama-lcd::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 3px 3px;
+      pointer-events: none;
+    }
+
+    @keyframes tamaBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    .tama-sprite-anim {
+      animation: tamaBounce 1.1s steps(2, end) infinite;
+    }
+
+    /* Card & Input Styling */
+    .cocktail-card {
+      background: #141418;
+      border: 1px solid #27272a;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cocktail-card.card-perfect {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.12);
+    }
+    .cocktail-card.card-checked {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+      margin-bottom: 4px;
+    }
+
+    .quiz-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 11px;
+      background: #1e1e24;
+      border: 1.5px solid #32323c;
+      border-radius: 10px;
+      color: #fafafa;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .quiz-input::placeholder {
+      color: #52525b;
+      font-weight: 400;
+    }
+    .quiz-input:focus {
+      border-color: #f59e0b;
+      background: #23232b;
+    }
+    .quiz-input.is-correct {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.13) !important;
+      color: #d1fae5 !important;
+    }
+    .quiz-input.is-wrong {
+      border-color: #f43f5e !important;
+      background: rgba(244, 63, 94, 0.13) !important;
+      color: #ffe4e6 !important;
+    }
+
+    /* Ingredients 10 Rows */
+    .ing-header {
+      display: grid;
+      grid-template-columns: 1fr 70px 92px;
+      gap: 6px;
+      margin-bottom: 4px;
+      align-items: center;
+    }
+    .ing-row {
+      display: grid;
+      grid-template-columns: 1fr 70px 92px;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .row-btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 3px;
+    }
+    .row-shift-btn {
+      height: 36px;
+      width: 100%;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      color: #fbbf24;
+      font-size: 11px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .row-shift-btn.clear-row {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.12);
+      font-weight: 800;
+    }
+    .row-shift-btn:active {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: #f59e0b;
+    }
+    .row-shift-btn.clear-row:active {
+      background: rgba(244, 63, 94, 0.28);
+      border-color: #f43f5e;
+    }
+
+    /* Straw Toggle */
+    .straw-btn {
+      flex: 1;
+      min-height: 40px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1.5px solid #32323c;
+      background: #1e1e24;
+      color: #a1a1aa;
+      transition: all 0.15s ease;
+    }
+    .straw-btn.active-yes {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+    .straw-btn.active-no {
+      background: rgba(148, 163, 184, 0.18);
+      border-color: #94a3b8;
+      color: #f1f5f9;
+    }
+
+    /* Pixel Canvas */
+    .pixel-art-box {
+      background: radial-gradient(circle at 50% 45%, #272730 0%, #16161b 100%);
+      border: 1px solid #2e2e38;
+      border-radius: 14px;
+      width: 96px;
+      height: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    canvas.pixel-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Fixed Cocktail Name Grid Tile */
+    .cocktail-name-tile {
+      height: 54px;
+      width: 100%;
+      padding: 5px 6px;
+      border-radius: 12px;
+      border-width: 1px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .cocktail-name-label {
+      width: 100%;
+      font-size: 10px;
+      line-height: 1.15;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    /* Toast */
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      background: #18181b;
+      border: 1px solid #f59e0b;
+      color: #fef3c7;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      max-width: 92vw;
+      text-align: center;
+      transition: opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sticky Console -->
+  <header class="top-console">
+    <div class="max-w-3xl mx-auto px-3 py-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-amber-400 flex items-center gap-1.5">
+            <span>🍸</span>
+            <span>カクテルレシピ 入力暗記シート</span>
+          </h1>
+          <p class="text-[11px] text-zinc-400">22 / COCKTAILS（p.310〜331・全66種・オフライン対応）</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openPagePickerModal()"
+            class="px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 border border-amber-500/50 text-xs font-extrabold text-amber-300">
+            📑 ページ選択
+          </button>
+          <button id="toggleMenuBtn" type="button" onclick="toggleTopMenu()"
+            class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-zinc-700 text-xs font-bold text-zinc-200">
+            ▼ メニュー
+          </button>
+        </div>
+      </div>
+
+      <!-- Tamagotchi Companion Bar -->
+      <div class="rounded-2xl bg-gradient-to-r from-emerald-950/70 via-zinc-900 to-amber-950/50 border border-emerald-700/40 p-2.5 flex items-center gap-3">
+        <div class="tama-lcd w-16 h-16 flex items-center justify-center shrink-0">
+          <canvas id="tamaCanvas" width="288" height="288" class="pixel-canvas tama-sprite-anim w-14 h-14"></canvas>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-1.5">
+            <span id="tamaNameLabel" class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">No.1 シトラっち</span>
+            <button type="button" onclick="openDexModal()"
+              class="px-2.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/50 text-[11px] font-bold text-indigo-200 shrink-0">
+              📖 カクテル図鑑 (<span id="dexCountLabel">0/6</span>)
+            </button>
+          </div>
+          <p id="tamaStageLabel" class="text-[11px] text-emerald-200 mt-0.5 truncate">6回正解ごとに形態変化！次の形態まであと 6 EXP</p>
+          <div class="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-700/80 mt-1.5">
+            <div id="tamaExpBar" class="h-full bg-gradient-to-r from-emerald-400 via-lime-400 to-amber-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-zinc-400 mt-1">
+            <span id="tamaPhaseText">形態 1/11（タマゴ期）</span>
+            <span id="tamaExpText" class="font-bold text-amber-300">EXP: 0/66 (総EXP: 0・合格: 0/66)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Menu Controls -->
+      <div id="topMenuPanel" class="hidden mt-2.5 pt-2.5 border-t border-zinc-800 space-y-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button id="viewModeBtn" type="button" onclick="toggleViewMode()"
+            class="py-2.5 px-3 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-200 text-xs font-bold">
+            📇 表示: 1枚ずつ
+          </button>
+          <button type="button" onclick="shuffleDeck()"
+            class="py-2.5 px-3 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold">
+            🔀 シャッフル
+          </button>
+          <button type="button" onclick="resetOrderToDefault()"
+            class="py-2.5 px-3 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold">
+            🔢 元の順に戻す
+          </button>
+          <button type="button" onclick="openBackupModal()"
+            class="py-2.5 px-3 rounded-xl bg-emerald-950/60 border border-emerald-600/50 text-emerald-200 text-xs font-bold">
+            💾 経験値引き継ぎ
+          </button>
+          <button type="button" onclick="openResetAllModal()"
+            class="py-2.5 px-3 rounded-xl bg-rose-950/60 border border-rose-700/50 text-rose-200 text-xs font-bold col-span-2 sm:col-span-2">
+            ↺ 入力クリア（経験値は保護）
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="cardJumpSelect" class="text-[11px] font-bold text-zinc-400 shrink-0">問題移動:</label>
+          <select id="cardJumpSelect" onchange="jumpToDeckIndex(this.value)"
+            class="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-zinc-100 outline-none">
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-3xl mx-auto px-3 py-4 pb-24">
+    <div id="singleNavTop" class="flex items-center justify-between gap-2 mb-3">
+      <button type="button" onclick="prevCard()"
+        class="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-zinc-700 text-xs font-bold text-zinc-200 shrink-0">
+        ◀ 前へ
+      </button>
+      <button type="button" onclick="openPagePickerModal()" id="singleProgressText"
+        class="flex-1 text-center text-xs font-extrabold text-amber-300 bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-amber-500/40 px-3 py-2.5 rounded-xl shadow">
+        1 / 66（p.310）▾
+      </button>
+      <button type="button" onclick="nextCard()"
+        class="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-zinc-700 text-xs font-bold text-zinc-200 shrink-0">
+        次へ ▶
+      </button>
+    </div>
+
+    <div id="cardsContainer" class="space-y-5"></div>
+
+    <div id="singleNavBottom" class="flex items-center justify-between gap-2 mt-4">
+      <button type="button" onclick="prevCard()"
+        class="flex-1 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-zinc-700 text-xs font-bold text-zinc-200">
+        ◀ 前の問題へ
+      </button>
+      <button type="button" onclick="openPagePickerModal()"
+        class="py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
+        📑 一覧パネル
+      </button>
+      <button type="button" onclick="nextCard()"
+        class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 text-xs font-extrabold">
+        次の問題へ ▶
+      </button>
+    </div>
+  </main>
+
+  <!-- Page & Cocktail Quick Picker Panel Modal -->
+  <div id="pagePickerModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePagePickerModal()">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-lg w-full max-h-[86vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-amber-300">📑 ページ・問題選択パネル（p.310〜331）</h2>
+          <p class="text-[11px] text-zinc-400 mt-0.5">ページ番号またはカクテル名パネルをタップして直接移動</p>
+        </div>
+        <button type="button" onclick="closePagePickerModal()" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-bold">✕ 閉じる</button>
+      </div>
+
+      <!-- Mode Switch Tabs inside Picker -->
+      <div class="px-4 pt-3 pb-2 border-b border-zinc-800/80 flex gap-2 bg-zinc-950/50">
+        <button id="pickerTabPages" type="button" onclick="setPickerTab('pages')"
+          class="flex-1 py-2 rounded-xl bg-amber-500 text-zinc-950 text-xs font-extrabold">
+          📖 ページ別パネル (p.310〜331)
+        </button>
+        <button id="pickerTabAll" type="button" onclick="setPickerTab('all')"
+          class="flex-1 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold">
+          🔢 全66問番号グリッド
+        </button>
+      </div>
+
+      <div id="pagePickerContent" class="p-4 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Cocktail Dex Modal -->
+  <div id="dexModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDexModal()">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-amber-300">📖 たまごっち風 カクテル図鑑（全6種）</h2>
+          <p class="text-[11px] text-zinc-400 mt-0.5">66 EXP（66種正解）ごとに新たなキャラが図鑑に登録されます</p>
+        </div>
+        <button type="button" onclick="closeDexModal()" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-bold">✕ 閉じる</button>
+      </div>
+      <div id="dexGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- EXP Backup / Restore Modal -->
+  <div id="backupModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBackupModal()">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-emerald-300">💾 経験値＆図鑑の引き継ぎ・復元</h2>
+        <button type="button" onclick="closeBackupModal()" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        現在の総EXP・形態段階・図鑑データを引き継ぎコードとしてコピーしたり、保存しておいたコードから復元できます。
+      </p>
+      <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs text-amber-300 font-bold" id="backupSummaryText"></div>
+      <div>
+        <label class="field-label">現在の引き継ぎコード（コピーして保管）</label>
+        <div class="flex gap-2">
+          <input id="exportCodeInput" type="text" readonly class="quiz-input text-xs font-mono" />
+          <button type="button" onclick="copyBackupCode()" class="px-3 py-2 rounded-xl bg-amber-500 text-zinc-950 text-xs font-extrabold shrink-0">コピー</button>
+        </div>
+      </div>
+      <div>
+        <label class="field-label">引き継ぎコードから復元</label>
+        <div class="flex gap-2">
+          <input id="importCodeInput" type="text" placeholder="ここにコードを貼り付け..." class="quiz-input text-xs font-mono" />
+          <button type="button" onclick="importBackupCode()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shrink-0">復元する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset All Inputs Confirmation Modal -->
+  <div id="resetAllModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeResetAllModal()">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h2 class="text-base font-extrabold text-rose-300">↺ 全カードの入力欄をクリアしますか？</h2>
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        全66枚の入力欄と表示中の画像を「?（未解放）」に戻します。<br/>
+        <span class="text-emerald-400 font-bold">※ 獲得済みの総EXP・形態段階・図鑑の登録記録は消えずに保護されます。</span>
+      </p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeResetAllModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-200 text-xs font-bold">キャンセル</button>
+        <button type="button" onclick="confirmResetAllInputs()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">クリアする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="toast-banner hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 全66種カクテルマスターデータ（22 / COCKTAILS p.310〜331 正確順）
+    // =========================================================================
+    const COCKTAILS = [
+      // p.310
+      {
+        id: 1, page: "p.310", name: "GIN & TONIC",
+        glass: "Highball", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Gin", ml: "40" },
+          { name: "Tonic", ml: "Fill" }
+        ],
+        garnish: "Lime Wedge", straw: false,
+        color: "#e2e8f0", color2: "#cbd5e1", liquidStyle: "fizzy",
+        memo: "Highball + Build + Cubed = 40ml alcohol。ジン40ml＋トニックフィル、ライムウェッジ。",
+        origin: "キニーネを含むトニックウォーターとジンの組み合わせから生まれた定番ハイボール。",
+        tips: "40mlベース＋氷＋ビルドの型をそのまま覚えるとシンプル。ライムの香りで爽快感アップ。"
+      },
+      {
+        id: 2, page: "p.310", name: "SPIRIT & MIXER",
+        glass: "Highball", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Spirit", ml: "40" },
+          { name: "Mixer", ml: "Fill" }
+        ],
+        garnish: "Lemon / Lime wedge or None", straw: false,
+        color: "#f59e0b", color2: "#fbbf24", liquidStyle: "fizzy",
+        memo: "スピリッツ40ml＋ミキサーフィル。飾りはレモン／ライムウェッジまたはなし。",
+        origin: "好みのベーススピリッツを割り材（ミキサー）で満たす基本のスタイル。",
+        tips: "ベース40ml・フィル・ビルドの基本構成を押さえれば応用しやすい。"
+      },
+      {
+        id: 3, page: "p.310", name: "CUBA LIBRE",
+        glass: "Highball", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Light Rum", ml: "40" },
+          { name: "Fresh lime juice", ml: "10" },
+          { name: "Coca Cola", ml: "Fill" }
+        ],
+        garnish: "Lime wedge", straw: false,
+        color: "#451a03", color2: "#78350f", liquidStyle: "fizzy",
+        memo: "ライトラム40ml・フレッシュライムジュース10ml・コカコーラフィル。ライムウェッジ。",
+        origin: "キューバの自由を祝う乾杯から広まったとされるクラシックなラム＆コーラ。",
+        tips: "ライム10mlが入ることでコーラの甘さが引き締まる。"
+      },
+
+      // p.311
+      {
+        id: 4, page: "p.311", name: "TEQUILA SUNRISE",
+        glass: "Highball", ice: "Cubed", method: "Build & Sink",
+        ingredients: [
+          { name: "Tequila", ml: "40" },
+          { name: "Orange Juice", ml: "Fill" },
+          { name: "Grenadine (Sink)", ml: "10" }
+        ],
+        garnish: "None", straw: true,
+        color: "#facc15", color2: "#dc2626", liquidStyle: "sunrise",
+        memo: "技法は Build & Sink！テキーラ40ml・オレンジジュースフィル・グレナデン10mlを沈める（Sink）。ガーニッシュは None。",
+        origin: "朝焼けのように赤からオレンジ・黄色へと移ろう色合いから名付けられたカクテル。",
+        tips: "最後にグレナデン10mlを沈めることでグラデーションが生まれる。"
+      },
+      {
+        id: 5, page: "p.311", name: "RUSTY NAIL",
+        glass: "Rocks", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Grant's Scotch Whisky", ml: "30" },
+          { name: "Drambuie", ml: "30" }
+        ],
+        garnish: "Lemon Zest", straw: false,
+        color: "#d97706", color2: "#b45309", liquidStyle: "solid",
+        memo: "スコッチ30ml・ドランブイ30ml（1:1）。ガーニッシュは Lemon Zest。",
+        origin: "スコッチウイスキーと蜂蜜・ハーブ系リキュール『ドランブイ』を組み合わせた定番。",
+        tips: "30mlずつ同量で覚えやすく、ドランブイの蜂蜜感とスコッチのコクがマッチ。"
+      },
+      {
+        id: 6, page: "p.311", name: "GODFATHER",
+        glass: "Rocks", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Grant's Scotch Whisky", ml: "30" },
+          { name: "Amaretto", ml: "30" }
+        ],
+        garnish: "None", straw: false,
+        color: "#b45309", color2: "#92400e", liquidStyle: "solid",
+        memo: "スコッチ30ml・アマレット30ml（1:1）。ガーニッシュは None。",
+        origin: "映画『ゴッドファーザー』にちなんで名付けられたとされるロックカクテル。",
+        tips: "ラスティネイルと同じく30ml×30mlの構成で、アマレットの甘い香りが特徴。"
+      },
+
+      // p.312
+      {
+        id: 7, page: "p.312", name: "BLACK RUSSIAN",
+        glass: "Rocks", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Vodka", ml: "40" },
+          { name: "Coffee Liqueur", ml: "20" }
+        ],
+        garnish: "None", straw: false,
+        color: "#1c1917", color2: "#44403c", liquidStyle: "solid",
+        memo: "ウォッカ40ml・コーヒーリキュール20ml。ガーニッシュは None。",
+        origin: "ウォッカとコーヒーリキュールを組み合わせたシンプルなショートスタイル。",
+        tips: "40mlと20mlの比率をそのまま押さえる。ウォッカのキレとコーヒーの甘み。"
+      },
+      {
+        id: 8, page: "p.312", name: "WHITE RUSSIAN",
+        glass: "Rocks", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Vodka", ml: "40" },
+          { name: "Coffee Liqueur", ml: "20" },
+          { name: "Milk", ml: "Fill" }
+        ],
+        garnish: "None", straw: false,
+        color: "#f8fafc", color2: "#3b2f2f", liquidStyle: "layered_white",
+        memo: "ブラックルシアン（ウォッカ40ml・コーヒーリキュール20ml）に Milk を Fill。ガーニッシュは None。",
+        origin: "ブラックルシアンにミルクを加えたクリーミーなバリエーション。",
+        tips: "ブラックルシアンの材料＋ミルクを足すイメージで覚えると整理しやすい。"
+      },
+      {
+        id: 9, page: "p.312", name: "MOSCOW MULE",
+        glass: "Highball / Copper Mug", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Vodka", ml: "40" },
+          { name: "Fresh lime juice", ml: "20" },
+          { name: "Ginger Beer", ml: "Fill" }
+        ],
+        garnish: "Lime wedge", straw: false,
+        color: "#ea580c", color2: "#f97316", liquidStyle: "fizzy",
+        memo: "グラスは Highball / Copper Mug。ウォッカ40ml・フレッシュライムジュース20ml・ジンジャービアFill。ライムウェッジ。",
+        origin: "ウォッカとジンジャービア、ライムを組み合わせた定番のミュール系カクテル。",
+        tips: "銅製マグ（Copper Mug）でも提供される点がポイント。ジンジャービアの辛口感が特徴。"
+      },
+
+      // p.313
+      {
+        id: 10, page: "p.313", name: "WOO WOO",
+        glass: "Highball", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Vodka", ml: "20" },
+          { name: "Peach Liqueur", ml: "20" },
+          { name: "Cranberry Juice", ml: "Fill" }
+        ],
+        garnish: "Lime Wedge", straw: false,
+        color: "#e11d48", color2: "#fb7185", liquidStyle: "fizzy",
+        memo: "ウォッカ20ml・ピーチリキュール20ml・クランベリージュースFill。ライムウェッジ。",
+        origin: "ピーチリキュールとクランベリージュースを使った飲みやすいハイボール系カクテル。",
+        tips: "ウォッカ20ml・ピーチ20mlにクランベリーを注ぐシンプルな構成。"
+      },
+      {
+        id: 11, page: "p.313", name: "AMERICANO",
+        glass: "Rocks", ice: "Cubed", method: "Build & Stir",
+        ingredients: [
+          { name: "Sweet Vermouth", ml: "30" },
+          { name: "Campari", ml: "30" },
+          { name: "Soda Water", ml: "30" }
+        ],
+        garnish: "Orange zest or Orange slice", straw: false,
+        color: "#dc2626", color2: "#991b1b", liquidStyle: "solid",
+        memo: "グラスは Rocks、技法は Build & Stir。スイートベルモット30ml・カンパリ30ml・ソーダウォーター30ml。",
+        origin: "カンパリとスイートベルモットにソーダを加えたイタリア発祥のクラシック。",
+        tips: "30ml・30ml・30mlの同量構成。オレンジゼストまたはオレンジスライスを添える。"
+      },
+      {
+        id: 12, page: "p.313", name: "SCREAMING ORGASM",
+        glass: "Rocks", ice: "Cubed", method: "Shake & Strain",
+        ingredients: [
+          { name: "Vodka", ml: "10" },
+          { name: "Coffee Liqueur", ml: "10" },
+          { name: "Amaretto", ml: "10" },
+          { name: "Baileys", ml: "10" },
+          { name: "Milk", ml: "40" }
+        ],
+        garnish: "None", straw: false,
+        color: "#e7e5e4", color2: "#d6d3d1", liquidStyle: "solid",
+        memo: "グラスは Rocks、氷は Cubed、技法は Shake & Strain。ウォッカ10・コーヒーリキュール10・アマレット10・ベイリーズ10・ミルク40ml（合計80ml）。",
+        origin: "複数のリキュールとミルクを合わせた濃厚なデザート系カクテル。",
+        tips: "4種のリキュールが各10mlずつ、ミルクが40mlでトータル80mlになる。"
+      },
+
+      // p.314
+      {
+        id: 13, page: "p.314", name: "EL DIABLO",
+        glass: "Highball", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Tequila", ml: "30" },
+          { name: "Creme de Cassis", ml: "10" },
+          { name: "Fresh Lime Juice", ml: "10" },
+          { name: "Ginger Ale", ml: "Fill" }
+        ],
+        garnish: "Lime Wedge", straw: false,
+        color: "#be123c", color2: "#f59e0b", liquidStyle: "fizzy",
+        memo: "テキーラ30・クレームドカシス10・フレッシュライムジュース10ml・ジンジャーエールFill。ライムウェッジ。",
+        origin: "テキーラにカシスとライム、ジンジャーエールを合わせたハイボールカクテル。",
+        tips: "テキーラ30・カシス10・ライム10ml＋ジンジャーエールFill。"
+      },
+      {
+        id: 14, page: "p.314", name: "SEX ON THE BEACH",
+        glass: "Highball", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Vodka", ml: "20" },
+          { name: "Peach Liqueur", ml: "20" },
+          { name: "Cranberry Juice", ml: "Fill equal parts" },
+          { name: "Orange Juice", ml: "Fill equal parts" }
+        ],
+        garnish: "None", straw: false,
+        color: "#f43f5e", color2: "#fb923c", liquidStyle: "layered",
+        memo: "ウォッカ20ml・ピーチリキュール20ml、クランベリージュースとオレンジジュースは同量（Fill equal parts）。ガーニッシュは None。",
+        origin: "ピーチリキュールとフルーツジュースを組み合わせたフルーティーなカクテル。",
+        tips: "ウォッカとピーチ各20mlに、クランベリーとオレンジを同量ずつ注ぐ。"
+      },
+      {
+        id: 15, page: "p.314", name: "COSMOPOLITAN",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Citron Vodka", ml: "40" },
+          { name: "Triple Sec", ml: "20" },
+          { name: "Fresh Lime Juice", ml: "10" },
+          { name: "Cranberry Juice", ml: "30" }
+        ],
+        garnish: "Orange Zest", straw: false,
+        color: "#f43f5e", color2: "#fda4af", liquidStyle: "solid",
+        memo: "グラスは Chilled Martini / Coupe、氷は None、技法は Shake & Fine Strain。シトロンウォッカ40・トリプルセック20・フレッシュライムジュース10・クランベリージュース30ml。ガーニッシュは Orange Zest。",
+        origin: "シトロンウォッカとクランベリージュース、ライム、トリプルセックで作る定番カクテル。",
+        tips: "Fine Strain で細かく濾し、オレンジゼストを添える。"
+      },
+
+      // p.315
+      {
+        id: 16, page: "p.315", name: "DAIQUIRI",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Light Rum", ml: "60" },
+          { name: "Fresh Lime Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "15" }
+        ],
+        garnish: "None", straw: false,
+        color: "#ecfccb", color2: "#d9f99d", liquidStyle: "solid",
+        memo: "グラスは Chilled Martini / Coupe、氷は None、技法は Shake & Fine Strain。ライトラム60・フレッシュライムジュース30・シュガーシロップ15ml。ガーニッシュは None。",
+        origin: "ラム・ライム・シュガーシロップで構成されるクラシックなサワー系カクテル。",
+        tips: "60・30・15の比率をそのまま押さえる。"
+      },
+      {
+        id: 17, page: "p.315", name: "FRENCH MARTINI",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Vodka", ml: "40" },
+          { name: "Chambord", ml: "20" },
+          { name: "Pineapple Juice", ml: "40" }
+        ],
+        garnish: "1 Raspberry", straw: false,
+        color: "#db2777", color2: "#fbcfe8", liquidStyle: "foamy",
+        memo: "ウォッカ40・シャンボール20・パイナップルジュース40ml。ガーニッシュは 1 Raspberry。",
+        origin: "ウォッカとラズベリーリキュール『シャンボール』、パイナップルジュースを合わせたカクテル。",
+        tips: "ウォッカ40mlとパイナップルジュース40mlにシャンボール20mlを加え、ラズベリー1粒を飾る。"
+      },
+      {
+        id: 18, page: "p.315", name: "LYNCHBURG LEMONADE",
+        glass: "Highball", ice: "Cubed", method: "Shake & Strain",
+        ingredients: [
+          { name: "Jack Daniel's", ml: "40" },
+          { name: "Triple Sec", ml: "20" },
+          { name: "Fresh Lemon Juice", ml: "20" },
+          { name: "Sugar Syrup", ml: "10" },
+          { name: "Lemonade", ml: "Top" }
+        ],
+        garnish: "Lemon Wedge", straw: false,
+        color: "#fef08a", color2: "#fde047", liquidStyle: "fizzy",
+        memo: "ジャックダニエル40・トリプルセック20・フレッシュレモンジュース20・シュガーシロップ10ml・レモネードTop。ライムではなく Lemon Wedge。",
+        origin: "ジャックダニエルをベースに柑橘とシロップ、レモネードを合わせたロングカクテル。",
+        tips: "Shake & Strain 後にレモネードでトップし、レモンウェッジを添える。"
+      },
+
+      // p.316
+      {
+        id: 19, page: "p.316", name: "HORSE'S NECK",
+        glass: "Highball", ice: "Cubed", method: "Build",
+        ingredients: [
+          { name: "Aromatic Bitters", ml: "2 Dashes" },
+          { name: "Bourbon", ml: "40" },
+          { name: "Ginger Ale", ml: "Fill" }
+        ],
+        garnish: "Lemon Spiral", straw: false,
+        color: "#d97706", color2: "#b45309", liquidStyle: "fizzy",
+        memo: "アロマティックビターズ2ダッシュ・バーボン40・ジンジャーエールFill。ガーニッシュは Lemon Spiral。",
+        origin: "バーボンとジンジャーエールにビターズを加え、長いレモンピール（Lemon Spiral）を添えるカクテル。",
+        tips: "Lemon Spiral とビターズ2ダッシュ、バーボン40ml＋ジンジャーエールFill。"
+      },
+      {
+        id: 20, page: "p.316", name: "TOM COLLINS",
+        glass: "Highball", ice: "Cubed", method: "Shake & Strain",
+        ingredients: [
+          { name: "Gin", ml: "60" },
+          { name: "Fresh Lemon Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "15" },
+          { name: "Soda Water", ml: "Top" }
+        ],
+        garnish: "Lemon Wedge", straw: false,
+        color: "#fef9c3", color2: "#f8fafc", liquidStyle: "fizzy",
+        memo: "技法は Shake & Strain。ジン60・フレッシュレモンジュース30・シュガーシロップ15ml・ソーダウォーターTop。Lemon Wedge。",
+        origin: "ジン・レモン・シロップをシェイクして注ぎ、ソーダでトップする定番ロングカクテル。",
+        tips: "60・30・15のサワー比率＋ソーダTop、飾りは Lemon Wedge。"
+      },
+      {
+        id: 21, page: "p.316", name: "LONG ISLAND ICED TEA",
+        glass: "Highball", ice: "Cubed", method: "Shake & Strain",
+        ingredients: [
+          { name: "Vodka", ml: "20" },
+          { name: "Light Rum", ml: "20" },
+          { name: "Gin", ml: "20" },
+          { name: "Tequila", ml: "20" },
+          { name: "Triple Sec", ml: "20" },
+          { name: "Fresh Lemon Juice", ml: "20" },
+          { name: "Sugar Syrup", ml: "10" },
+          { name: "Coca Cola", ml: "Top" }
+        ],
+        garnish: "Lemon Wedge", straw: false,
+        color: "#78350f", color2: "#92400e", liquidStyle: "fizzy",
+        memo: "ウォッカ20・ライトラム20・ジン20・テキーラ20・トリプルセック20・フレッシュレモンジュース20・シュガーシロップ10ml・コカコーラTop。レモンウェッジ。",
+        origin: "紅茶を使わずにアイスティーのような色合いと味わいを表現した有名なカクテル。",
+        tips: "最初の6材料が各20mlずつ、シュガーシロップ10ml、コカコーラでトップ。"
+      },
+
+      // p.317
+      {
+        id: 22, page: "p.317", name: "DRY MARTINI",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Stir & Julep Strain",
+        ingredients: [
+          { name: "Dry Vermouth", ml: "1 Barspoon" },
+          { name: "Gin or Vodka", ml: "60" }
+        ],
+        garnish: "Olives Or Lemon Zest", straw: false,
+        color: "#e0f2fe", color2: "#f8fafc", liquidStyle: "solid",
+        memo: "技法は Stir & Julep Strain。ドライベルモット1バースプーン・ジンまたはウォッカ60ml。ガーニッシュは Olives Or Lemon Zest。",
+        origin: "ジンまたはウォッカをベースにドライベルモットを合わせたクラシックの代表格。",
+        tips: "ドライベルモット1バースプーンとベース60mlをステアし、ジュレップストレインで注ぐ。"
+      },
+      {
+        id: 23, page: "p.317", name: "MANHATTAN (SWEET)",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Stir & Julep Strain",
+        ingredients: [
+          { name: "Aromatic Bitters", ml: "2 Dashes" },
+          { name: "Sweet Vermouth", ml: "20" },
+          { name: "Bourbon", ml: "60" }
+        ],
+        garnish: "1 Cherry", straw: false,
+        color: "#991b1b", color2: "#7f1d1d", liquidStyle: "solid",
+        memo: "技法は Stir & Julep Strain。アロマティックビターズ2ダッシュ・スイートベルモット20・バーボン60ml。ガーニッシュは 1 Cherry。",
+        origin: "バーボンとスイートベルモット、アロマティックビターズで作る王道カクテル。",
+        tips: "バーボン60ml・スイートベルモット20ml・ビターズ2ダッシュをステアしてチェリー1粒を飾る。"
+      },
+      {
+        id: 24, page: "p.317", name: "ROB ROY",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Stir & Julep Strain",
+        ingredients: [
+          { name: "Aromatic Bitters", ml: "2 Dashes" },
+          { name: "Sweet Vermouth", ml: "20" },
+          { name: "Grant's Scotch Whisky", ml: "60" }
+        ],
+        garnish: "1 Cherry", straw: false,
+        color: "#b45309", color2: "#991b1b", liquidStyle: "solid",
+        memo: "マンハッタンのバーボン60mlをスコッチウイスキー（Grant's Scotch Whisky）60mlに替えた構成。ビターズ2ダッシュ・スイートベルモット20ml、1 Cherry。",
+        origin: "マンハッタンのベースをスコッチウイスキーに置き換えて作られるクラシック。",
+        tips: "レシピ比率はマンハッタンと同じで、ベースがスコッチになる点がポイント。"
+      },
+
+      // p.318
+      {
+        id: 25, page: "p.318", name: "PALOMA",
+        glass: "Highball", ice: "Cubed", method: "Shake & Strain",
+        ingredients: [
+          { name: "Tequila", ml: "60" },
+          { name: "Pink Grapefruit Juice", ml: "60" },
+          { name: "Fresh Lime Juice", ml: "10" },
+          { name: "Sugar Syrup", ml: "10" },
+          { name: "Soda Water", ml: "Top" }
+        ],
+        garnish: "Salt Rim & Grapefruit Slice", straw: false,
+        color: "#fda4af", color2: "#fb7185", liquidStyle: "fizzy",
+        memo: "テキーラ60・ピンクグレープフルーツジュース60・フレッシュライムジュース10・シュガーシロップ10ml・ソーダウォーターTop。Salt Rim & Grapefruit Slice。",
+        origin: "テキーラとグレープフルーツを組み合わせた人気のロングカクテル。",
+        tips: "テキーラ60・ピンクグレープフルーツ60・ライム10・シュガー10ml＋ソーダTop、ソルトリムとグレープフルーツスライス。"
+      },
+      {
+        id: 26, page: "p.318", name: "MARGARITA",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Tequila", ml: "40" },
+          { name: "Triple Sec", ml: "20" },
+          { name: "Fresh Lime Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "10" }
+        ],
+        garnish: "Salt Rim", straw: false,
+        color: "#ecfccb", color2: "#d9f99d", liquidStyle: "solid",
+        memo: "テキーラ40・トリプルセック20・フレッシュライムジュース30・シュガーシロップ10ml。ガーニッシュは Salt Rim。",
+        origin: "テキーラをベースにライムとオレンジリキュールを組み合わせた定番カクテル。",
+        tips: "40・20・30・10の分量と、グラスの縁の Salt Rim を押さえる。"
+      },
+      {
+        id: 27, page: "p.318", name: "SIDE CAR",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Cognac", ml: "40" },
+          { name: "Triple Sec", ml: "20" },
+          { name: "Fresh Lemon Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "10" }
+        ],
+        garnish: "Sugar Rim", straw: false,
+        color: "#f59e0b", color2: "#fbbf24", liquidStyle: "solid",
+        memo: "コニャック40・トリプルセック20・フレッシュレモンジュース30・シュガーシロップ10ml。ガーニッシュは Sugar Rim。",
+        origin: "コニャックをベースにレモンとトリプルセックを組み合わせたクラシック。",
+        tips: "マルガリータと同じ40・20・30・10の比率で、ベースがコニャック・柑橘がレモン・縁が Sugar Rim。"
+      },
+
+      // p.319
+      {
+        id: 28, page: "p.319", name: "AMARETTO SOUR",
+        glass: "Rocks", ice: "Cubed", method: "Dry Shake, Shake & Strain",
+        ingredients: [
+          { name: "Aromatic Bitters", ml: "2 Dashes" },
+          { name: "Foamer", ml: "5 Dashes" },
+          { name: "Amaretto", ml: "60" },
+          { name: "Fresh Lemon Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "10" }
+        ],
+        garnish: "Lemon Wedge & Cherry", straw: false,
+        color: "#f59e0b", color2: "#fef3c7", liquidStyle: "foamy",
+        memo: "技法は Dry Shake, Shake & Strain。アロマティックビターズ2ダッシュ・フォーマー5ダッシュ・アマレット60・フレッシュレモンジュース30・シュガーシロップ10ml。Lemon Wedge & Cherry。",
+        origin: "アマレットにレモンとシロップ、ビターズ・フォーマーを加えたサワーカクテル。",
+        tips: "アマレット60・レモン30・シュガー10mlにビターズ2ダッシュとフォーマー5ダッシュ。"
+      },
+      {
+        id: 29, page: "p.319", name: "WHISKEY SOUR",
+        glass: "Sour Glass / Rocks", ice: "None / Cubed", method: "Dry Shake, Shake & Fine Strain / Strain",
+        ingredients: [
+          { name: "Aromatic Bitters", ml: "2 Dashes" },
+          { name: "Foamer", ml: "5 Dashes" },
+          { name: "Bourbon", ml: "60" },
+          { name: "Fresh Lemon Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "15" }
+        ],
+        garnish: "Orange Zest & Cherry", straw: false,
+        color: "#fde047", color2: "#fef9c3", liquidStyle: "foamy",
+        memo: "バーボン60・フレッシュレモンジュース30・シュガーシロップ15ml、アロマティックビターズ2ダッシュ・フォーマー5ダッシュ。Orange Zest & Cherry。",
+        origin: "バーボンをベースにレモンとシロップ、ビターズ・フォーマーで作る定番サワー。",
+        tips: "アマレットサワーと違い、シュガーシロップは15ml、ガーニッシュは Orange Zest & Cherry。"
+      },
+      {
+        id: 30, page: "p.319", name: "CLOVER CLUB",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Dry Shake, Shake & Fine Strain",
+        ingredients: [
+          { name: "Foamer", ml: "5 Dashes" },
+          { name: "Re'al Raspberry Puree", ml: "15" },
+          { name: "Gin", ml: "60" },
+          { name: "Fresh Lemon Juice", ml: "30" }
+        ],
+        garnish: "1 Raspberry", straw: false,
+        color: "#fb7185", color2: "#ffe4e6", liquidStyle: "foamy",
+        memo: "フォーマー5ダッシュ・リアルラズベリーピューレ15・ジン60・フレッシュレモンジュース30ml。ガーニッシュは 1 Raspberry。",
+        origin: "ジンにラズベリーピューレとレモン、フォーマーを合わせた華やかなカクテル。",
+        tips: "ジン60ml・フレッシュレモンジュース30ml・ラズベリーピューレ15ml・フォーマー5ダッシュ。"
+      },
+
+      // p.320
+      {
+        id: 31, page: "p.320", name: "BRAMBLE",
+        glass: "Rocks", ice: "Crushed", method: "Shake, Strain & Float",
+        ingredients: [
+          { name: "Gin", ml: "40" },
+          { name: "Fresh Lemon Juice", ml: "20" },
+          { name: "Sugar Syrup", ml: "10" },
+          { name: "Creme de Mure (Float)", ml: "20" }
+        ],
+        garnish: "Lemon Wedge & 2 Blackberries", straw: true,
+        color: "#f8fafc", color2: "#4c1d95", liquidStyle: "layered",
+        memo: "ジン40・フレッシュレモンジュース20・シュガーシロップ10mlをシェイクしてクラッシュアイス入りのロックグラスに注ぎ、クレームドミュール20mlをフロート。Lemon Wedge & 2 Blackberries。",
+        origin: "1980年代ロンドンのバー『フレッズ・クラブ』でディック・ブラッドセルが創作したモダン・クラシック。",
+        tips: "レモンの酸味とブラックベリーリキュール『クレームドミュール』の甘酸っぱい風味がマッチ。"
+      },
+      {
+        id: 32, page: "p.320", name: "MOJITO",
+        glass: "Highball", ice: "Crushed", method: "Muddle, Build & Churn",
+        ingredients: [
+          { name: "Lime Wedges", ml: "4 Wedges" },
+          { name: "Sugar Syrup", ml: "20" },
+          { name: "Mint Leaves", ml: "8-12 Leaves" },
+          { name: "Light Rum", ml: "60" },
+          { name: "Soda", ml: "Fill" }
+        ],
+        garnish: "Mint Sprig", straw: false,
+        color: "#bbf7d0", color2: "#86efac", liquidStyle: "mint",
+        memo: "ライムウェッジ4カット・シュガーシロップ20ml・ミント8〜12枚・ライトラム60ml・ソーダFill。クラッシュアイスとチャーンし、Mint Sprig を飾る。",
+        origin: "キューバ発祥の爽快なロングカクテル。",
+        tips: "ミントの香りとライム・ラムのバランスが特徴。"
+      },
+      {
+        id: 33, page: "p.320", name: "CAIPIRINHA",
+        glass: "Rocks", ice: "Crushed", method: "Muddle, Build & Churn",
+        ingredients: [
+          { name: "Lime Wedges", ml: "6 Wedges" },
+          { name: "Sugar Syrup", ml: "20" },
+          { name: "Cachaca", ml: "60" }
+        ],
+        garnish: "Lime Wedge", straw: true,
+        color: "#d9f99d", color2: "#a3e635", liquidStyle: "mint",
+        memo: "ライムウェッジ6カット・シュガーシロップ20ml・カシャッサ60ml。技法は Muddle, Build & Churn、グラスは Rocks、氷は Crushed。Lime Wedge。",
+        origin: "ブラジルの蒸留酒『カシャッサ』とライム・甘味で作る代表的なカクテル。",
+        tips: "ライム6ウェッジ・シュガーシロップ20ml・カシャッサ60mlをシンプルに押さえる。"
+      },
+
+      // p.321
+      {
+        id: 34, page: "p.321", name: "MINT JULEP",
+        glass: "Rocks / Julep", ice: "Crushed", method: "Soak, Muddle, Bash, Build & Churn",
+        ingredients: [
+          { name: "Bittered Sugar Cube", ml: "1 Cube" },
+          { name: "Soda Water", ml: "1 Barspoon" },
+          { name: "Mint Leaves", ml: "8-12 Leaves" },
+          { name: "Bourbon", ml: "60" }
+        ],
+        garnish: "Mint Sprig", straw: true,
+        color: "#d97706", color2: "#fef3c7", liquidStyle: "mint",
+        memo: "ビタードシュガーキューブ1個・ソーダウォーター1バースプーン・ミント8〜12枚・バーボン60ml。グラスは Rocks / Julep、氷は Crushed。Mint Sprig。",
+        origin: "バーボンとミントを組み合わせたクラシックなジュレップ。",
+        tips: "ミント8〜12枚とバーボン60ml、ビタードシュガーキューブ1個・ソーダ1バースプーン。"
+      },
+      {
+        id: 35, page: "p.321", name: "GIN BASIL SMASH",
+        glass: "Rocks", ice: "Cubed", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Basil Leaves", ml: "8-12 Leaves" },
+          { name: "Gin", ml: "60" },
+          { name: "Fresh Lemon Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "15" }
+        ],
+        garnish: "Basil Leaf", straw: false,
+        color: "#22c55e", color2: "#4ade80", liquidStyle: "solid",
+        memo: "バジル8〜12枚・ジン60・フレッシュレモンジュース30・シュガーシロップ15ml。Shake & Fine Strain で葉を濾す。ガーニッシュは Basil Leaf。",
+        origin: "2008年ドイツ・ハンブルクのバーテンダー、イェルク・マイヤーが考案したモダン・クラシック。",
+        tips: "ジン60・レモン30・シロップ15mlのサワー比率にバジルを組み合わせ、ファインストレインする。"
+      },
+      {
+        id: 36, page: "p.321", name: "SOUTHSIDE",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Mint Leaves", ml: "8-12 Leaves" },
+          { name: "Gin", ml: "60" },
+          { name: "Fresh Lime Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "15" }
+        ],
+        garnish: "Single Mint Leaf", straw: false,
+        color: "#bbf7d0", color2: "#dcfce7", liquidStyle: "solid",
+        memo: "グラスは Chilled Martini / Coupe、氷は None、技法は Shake & Fine Strain。ミント8〜12枚・ジン60・フレッシュライムジュース30・シュガーシロップ15ml。Single Mint Leaf。",
+        origin: "ジン・ライム・シュガーシロップ・ミントで構成されるクラシック。",
+        tips: "ジンバジルスマッシュと同じ60・30・15比率で、ハーブがミント、柑橘がライム、飾りは Single Mint Leaf。"
+      },
+
+      // p.322
+      {
+        id: 37, page: "p.322", name: "B52",
+        glass: "Shooter", ice: "None", method: "Layer in Order",
+        ingredients: [
+          { name: "Coffee Liqueur", ml: "20" },
+          { name: "Baileys", ml: "20" },
+          { name: "Triple Sec", ml: "20" }
+        ],
+        garnish: "None", straw: false,
+        color: "#292524", color2: "#d6ccc2", color3: "#fef3c7", liquidStyle: "b52",
+        memo: "グラスは Shooter、氷は None、技法は Layer in Order。コーヒーリキュール20・ベイリーズ20・トリプルセック20mlを順番に層にして重ねる。ガーニッシュは None。",
+        origin: "3種類のリキュールを層状に重ねて作るシューター系カクテル。",
+        tips: "Coffee Liqueur・Baileys・Triple Sec が各20mlずつのレイヤー構成。"
+      },
+      {
+        id: 38, page: "p.322", name: "PORNSTAR MARTINI",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Vodka", ml: "40" },
+          { name: "Passionfruit Liqueur", ml: "20" },
+          { name: "Re'al Passionfruit Puree", ml: "20" },
+          { name: "Fresh Lime Juice", ml: "20" },
+          { name: "Vanilla Syrup", ml: "10" },
+          { name: "Brut Champagne", ml: "Shot on the side" }
+        ],
+        garnish: "Dehydrated lime wheel", straw: false,
+        color: "#f97316", color2: "#facc15", liquidStyle: "solid",
+        memo: "ウォッカ40・パッションフルーツリキュール20・リアルパッションフルーツピューレ20・フレッシュライムジュース20・バニラシロップ10ml・ブリュットシャンパンはサイドショット。Dehydrated lime wheel。",
+        origin: "パッションフルーツとバニラの風味にシャンパンのサイドショットを添える人気カクテル。",
+        tips: "リキュール20・ピューレ20・ライム20・バニラシロップ10mlとウォッカ40ml。"
+      },
+      {
+        id: 39, page: "p.322", name: "BELLINI",
+        glass: "Champagne Flute", ice: "None", method: "Build",
+        ingredients: [
+          { name: "Re'al Peach Puree", ml: "10" },
+          { name: "Peach Liqueur", ml: "10" },
+          { name: "Prosecco", ml: "Fill" }
+        ],
+        garnish: "None", straw: false,
+        color: "#fdba74", color2: "#fb923c", liquidStyle: "fizzy",
+        memo: "グラスは Champagne Flute、氷は None、技法は Build。リアルピーチピューレ10ml・ピーチリキュール10ml・プロセッコFill。ガーニッシュは None。",
+        origin: "イタリア・ヴェネツィアの『ハリーズ・バー』で誕生したピーチとスパークリングワインのカクテル。",
+        tips: "ピーチピューレ10ml・ピーチリキュール10mlにプロセッコで満たす。"
+      },
+
+      // p.323
+      {
+        id: 40, page: "p.323", name: "FRENCH 75",
+        glass: "Champagne Flute", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Gin", ml: "40" },
+          { name: "Fresh Lemon Juice", ml: "20" },
+          { name: "Sugar Syrup", ml: "10" },
+          { name: "Champagne", ml: "Top" }
+        ],
+        garnish: "Lemon Zest", straw: false,
+        color: "#fef9c3", color2: "#f8fafc", liquidStyle: "fizzy",
+        memo: "グラスは Champagne Flute、氷は None、技法は Shake & Fine Strain。ジン40・フレッシュレモンジュース20・シュガーシロップ10ml・シャンパンTop。Lemon Zest。",
+        origin: "ジンとレモン、シロップをシェイクしてフルートに注ぎ、シャンパンをトップするクラシック。",
+        tips: "40・20・10の比率＋シャンパンTop、飾りは Lemon Zest。"
+      },
+      {
+        id: 41, page: "p.323", name: "LAST WORD",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Gin", ml: "20" },
+          { name: "Maraschino", ml: "20" },
+          { name: "Fresh Lime Juice", ml: "20" },
+          { name: "Green Chartreuse", ml: "20" }
+        ],
+        garnish: "Cherry", straw: false,
+        color: "#84cc16", color2: "#a3e635", liquidStyle: "solid",
+        memo: "ジン20・マラスキーノ20・フレッシュライムジュース20・グリーンシャルトリューズ20ml（すべて20ml）。Shake & Fine Strain、ガーニッシュは Cherry。",
+        origin: "4つの材料を同量ずつ合わせるクラシックカクテル。",
+        tips: "Gin・Maraschino・Fresh Lime Juice・Green Chartreuse が各20ml、飾りは Cherry。"
+      },
+      {
+        id: 42, page: "p.323", name: "NAKED & FAMOUS",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Mezcal", ml: "20" },
+          { name: "Aperol", ml: "20" },
+          { name: "Yellow Chartreuse", ml: "20" },
+          { name: "Fresh Lime juice", ml: "20" }
+        ],
+        garnish: "None", straw: false,
+        color: "#fb923c", color2: "#f97316", liquidStyle: "solid",
+        memo: "メスカル20・アペロール20・イエローシャルトリューズ20・フレッシュライムジュース20ml（すべて20ml）。ガーニッシュは None。",
+        origin: "『ラスト・ワード』の同量構成をベースに、メスカル・アペロール・イエローシャルトリューズ・ライムで作られるモダンカクテル。",
+        tips: "4材料がすべて20mlずつで、ガーニッシュは None。"
+      },
+
+      // p.324
+      {
+        id: 43, page: "p.324", name: "OLD FASHIONED",
+        glass: "Rocks", ice: "Cubed", method: "Stir & Julep Strain",
+        ingredients: [
+          { name: "Aromatic Bitters", ml: "2 Dashes" },
+          { name: "Bourbon", ml: "60" },
+          { name: "Sugar Syrup", ml: "10" }
+        ],
+        garnish: "Orange Zest", straw: false,
+        color: "#b45309", color2: "#92400e", liquidStyle: "solid",
+        memo: "グラスは Rocks、氷は Cubed、技法は Stir & Julep Strain。アロマティックビターズ2ダッシュ・バーボン60・シュガーシロップ10ml。Orange Zest。",
+        origin: "バーボンとシュガーシロップ、アロマティックビターズで作るクラシック。",
+        tips: "バーボン60ml・シュガーシロップ10ml・アロマティックビターズ2ダッシュ、飾りは Orange Zest。"
+      },
+      {
+        id: 44, page: "p.324", name: "DARK & STORMY",
+        glass: "Highball", ice: "Cubed", method: "Build & Float",
+        ingredients: [
+          { name: "Fresh Lime Juice", ml: "20" },
+          { name: "Ginger Beer", ml: "Fill" },
+          { name: "Dark Rum (Float)", ml: "40" }
+        ],
+        garnish: "Lime Wedge", straw: true,
+        color: "#fef9c3", color2: "#451a03", liquidStyle: "dark_stormy",
+        memo: "技法は Build & Float。フレッシュライムジュース20ml・ジンジャービアFill・ダークラム40mlをフロート。Lime Wedge。",
+        origin: "ジンジャービアとライムにダークラムを浮かべる特徴的な見た目と味わいのカクテル。",
+        tips: "ダークラム40mlを上にフロートする点がポイント。"
+      },
+      {
+        id: 45, page: "p.324", name: "HEMINGWAY DAIQUIRI",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Light Rum", ml: "50" },
+          { name: "Maraschino", ml: "10" },
+          { name: "Fresh Lime Juice", ml: "20" },
+          { name: "Grapefruit Juice", ml: "20" }
+        ],
+        garnish: "1 Cherry", straw: false,
+        color: "#fef3c7", color2: "#fde68a", liquidStyle: "solid",
+        memo: "ライトラム50・マラスキーノ10・フレッシュライムジュース20・グレープフルーツジュース20ml。Shake & Fine Strain、ガーニッシュは 1 Cherry。",
+        origin: "ダイキリにグレープフルーツジュースとマラスキーノを加えたクラシックなバリエーション。",
+        tips: "ラム50・マラスキーノ10（合わせて60）に、ライム20・グレープフルーツ20ml。"
+      },
+
+      // p.325
+      {
+        id: 46, page: "p.325", name: "WHITE LADY",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Gin", ml: "40" },
+          { name: "Triple Sec", ml: "20" },
+          { name: "Fresh Lemon Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "10" }
+        ],
+        garnish: "Lemon Zest", straw: false,
+        color: "#fefce8", color2: "#fef9c3", liquidStyle: "solid",
+        memo: "ジン40・トリプルセック20・フレッシュレモンジュース30・シュガーシロップ10ml。Shake & Fine Strain、ガーニッシュは Lemon Zest。",
+        origin: "ジンとトリプルセック、レモンを組み合わせた定番のショートカクテル。",
+        tips: "40・20・30・10の分量で、ベースがジン・柑橘がレモン・飾りは Lemon Zest。"
+      },
+      {
+        id: 47, page: "p.325", name: "BLOODY MARY",
+        glass: "Highball", ice: "Cubed / None", method: "Roll",
+        ingredients: [
+          { name: "Vodka", ml: "40" },
+          { name: "Fresh Lemon Juice", ml: "10" },
+          { name: "Bloody Mary Pre-Batch", ml: "120" },
+          { name: "Worcestershire Sauce", ml: "30" },
+          { name: "Tabasco", ml: "10" },
+          { name: "Black Pepper", ml: "2 grams" },
+          { name: "Celery Salt", ml: "4 grams" },
+          { name: "Tomato Juice", ml: "Fill" }
+        ],
+        garnish: "Celery Stick", straw: true,
+        color: "#dc2626", color2: "#991b1b", liquidStyle: "solid",
+        memo: "技法は Roll、氷は Cubed / None。ウォッカ40・フレッシュレモンジュース10・Pre-Batch 120ml・トマトジュースFill。Celery Stick。",
+        origin: "ウォッカとトマトジュースをベースにスパイスや調味料を加えたセイボリーなカクテル。",
+        tips: "Pre-Batch（ウスターソース30・タバスコ10・ブラックペッパー2g・セロリソルト4g）の構成も押さえておくと安心。"
+      },
+      {
+        id: 48, page: "p.325", name: "NEGRONI",
+        glass: "Rocks", ice: "Cubed", method: "Stir & Julep Strain",
+        ingredients: [
+          { name: "Sweet Vermouth", ml: "20" },
+          { name: "Campari", ml: "20" },
+          { name: "Gin", ml: "20" }
+        ],
+        garnish: "Orange zest or Orange slice", straw: false,
+        color: "#dc2626", color2: "#991b1b", liquidStyle: "solid",
+        memo: "グラスは Rocks、氷は Cubed、技法は Stir & Julep Strain。スイートベルモット20・カンパリ20・ジン20ml。Orange zest or Orange slice。",
+        origin: "スイートベルモット・カンパリ・ジンを組み合わせたイタリアの定番カクテル。",
+        tips: "Sweet Vermouth・Campari・Gin が各20ml、飾りは Orange zest or Orange slice。"
+      },
+
+      // p.326
+      {
+        id: 49, page: "p.326", name: "CONTINENTAL SOUR",
+        glass: "Rocks", ice: "Cubed", method: "Dry Shake, Shake, Strain & Float",
+        ingredients: [
+          { name: "Foamer", ml: "5 Dashes" },
+          { name: "Bourbon", ml: "60" },
+          { name: "Fresh Lemon Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "15" },
+          { name: "Ruby Port (Float)", ml: "10" }
+        ],
+        garnish: "Orange Zest", straw: false,
+        color: "#eab308", color2: "#881337", liquidStyle: "continental",
+        memo: "技法は Dry Shake, Shake, Strain & Float。フォーマー5ダッシュ・バーボン60・フレッシュレモンジュース30・シュガーシロップ15・ルビーポート10mlをフロート。Orange Zest。",
+        origin: "ウイスキーサワーにルビーポートをフロートしたスタイルのカクテル。",
+        tips: "最後に Ruby Port 10ml をフロートし、ガーニッシュは Orange Zest。"
+      },
+      {
+        id: 50, page: "p.326", name: "APEROL SPRITZ",
+        glass: "Rocks / Wine Glass", ice: "Cubed", method: "Build in Order",
+        ingredients: [
+          { name: "Prosecco", ml: "60" },
+          { name: "Aperol", ml: "40" },
+          { name: "Soda Water", ml: "20" }
+        ],
+        garnish: "Orange Slice", straw: false,
+        color: "#f97316", color2: "#ea580c", liquidStyle: "solid",
+        memo: "グラスは Rocks / Wine Glass、氷は Cubed、技法は Build in Order。プロセッコ60・アペロール40・ソーダウォーター20ml。Orange Slice。",
+        origin: "アペロールとプロセッコ、ソーダで作るイタリアの定番スプリッツ。",
+        tips: "Prosecco 60・Aperol 40・Soda Water 20ml（合計120ml）、飾りは Orange Slice。"
+      },
+      {
+        id: 51, page: "p.326", name: "MIMOSA",
+        glass: "Champagne Flute", ice: "None", method: "Build",
+        ingredients: [
+          { name: "Orange Juice", ml: "1 Part" },
+          { name: "Champagne", ml: "1 Part" }
+        ],
+        garnish: "None", straw: false,
+        color: "#fb923c", color2: "#fdba74", liquidStyle: "fizzy",
+        memo: "グラスは Champagne Flute、氷は None、技法は Build。オレンジジュース1パート・シャンパン1パート（1:1）。ガーニッシュは None。",
+        origin: "オレンジジュースとシャンパンを合わせたスパークリングカクテル。",
+        tips: "Orange Juice 1 Part と Champagne 1 Part の同量比率。"
+      },
+
+      // p.327
+      {
+        id: 52, page: "p.327", name: "ESPRESSO MARTINI",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Vodka", ml: "40" },
+          { name: "Coffee Liqueur", ml: "20" },
+          { name: "Espresso", ml: "1 Shot" },
+          { name: "Sugar Syrup", ml: "10" }
+        ],
+        garnish: "3 Coffee Beans", straw: false,
+        color: "#292524", color2: "#78350f", liquidStyle: "espresso",
+        memo: "ウォッカ40・コーヒーリキュール20・エスプレッソ1ショット・シュガーシロップ10ml。Shake & Fine Strain、ガーニッシュは 3 Coffee Beans。",
+        origin: "ウォッカとコーヒーリキュール、エスプレッソをシェイクして作るモダン・クラシック。",
+        tips: "シェイクすることで表面にクレマ（泡）が立ち、コーヒー豆3粒を飾る。"
+      },
+      {
+        id: 53, page: "p.327", name: "BRANDY ALEXANDER",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Brandy", ml: "40" },
+          { name: "Dark Cacao Liqueur", ml: "20" },
+          { name: "Milk", ml: "40" }
+        ],
+        garnish: "Grated Nutmeg", straw: false,
+        color: "#a16207", color2: "#78350f", liquidStyle: "solid",
+        memo: "ブランデー40・ダークカカオリキュール20・ミルク40ml。Shake & Fine Strain、ガーニッシュは Grated Nutmeg。",
+        origin: "ブランデーとカカオリキュール、ミルクを合わせたクリーミーなデザートカクテル。",
+        tips: "Brandy 40・Dark Cacao Liqueur 20・Milk 40ml、飾りは Grated Nutmeg。"
+      },
+      {
+        id: 54, page: "p.327", name: "MAI TAI",
+        glass: "Rocks / Tiki Mug", ice: "Crushed", method: "Shake, Strain & Float",
+        ingredients: [
+          { name: "Dark Rum", ml: "40" },
+          { name: "Triple Sec", ml: "10" },
+          { name: "Fresh Lime Juice", ml: "20" },
+          { name: "Orgeat Syrup", ml: "10" },
+          { name: "Overproof Rum (Float)", ml: "10" }
+        ],
+        garnish: "Mint Sprig", straw: true,
+        color: "#d97706", color2: "#78350f", liquidStyle: "layered",
+        memo: "グラスは Rocks / Tiki Mug、氷は Crushed、技法は Shake, Strain & Float。ダークラム40・トリプルセック10・フレッシュライムジュース20・オルジェーシロップ10・オーバープルーフグラム10mlをフロート。Mint Sprig。",
+        origin: "ラムをベースにライム・オレンジリキュール・オルジェーシロップを組み合わせたカクテル。",
+        tips: "最後に Overproof Rum 10ml をフロートし、飾りは Mint Sprig。"
+      },
+
+      // p.328
+      {
+        id: 55, page: "p.328", name: "KIR ROYAL",
+        glass: "Champagne Flute", ice: "None", method: "Build",
+        ingredients: [
+          { name: "Creme de Cassis", ml: "20" },
+          { name: "Champagne", ml: "Fill" }
+        ],
+        garnish: "None", straw: false,
+        color: "#be123c", color2: "#e11d48", liquidStyle: "fizzy",
+        memo: "グラスは Champagne Flute、氷は None、技法は Build。クレームドカシス20ml・シャンパンFill。ガーニッシュは None。",
+        origin: "クレームドカシスをシャンパンで満たす華やかなカクテル。",
+        tips: "Creme de Cassis 20ml に Champagne を Fill。"
+      },
+      {
+        id: 56, page: "p.328", name: "CLASSIC CHAMPAGNE COCKTAIL",
+        glass: "Champagne Flute", ice: "None", method: "Soak & Build",
+        ingredients: [
+          { name: "Bittered Sugar Cube", ml: "1 Cube" },
+          { name: "Cognac", ml: "20" },
+          { name: "Champagne", ml: "Fill" }
+        ],
+        garnish: "None", straw: false,
+        color: "#f59e0b", color2: "#fbbf24", liquidStyle: "fizzy",
+        memo: "グラスは Champagne Flute、氷は None、技法は Soak & Build。ビタードシュガーキューブ1個・コニャック20ml・シャンパンFill。ガーニッシュは None。",
+        origin: "ビターズを染み込ませた角砂糖とコニャック、シャンパンで作るクラシック。",
+        tips: "Bittered Sugar Cube 1 Cube・Cognac 20ml・Champagne Fill。"
+      },
+      {
+        id: 57, page: "p.328", name: "BLOOD & SAND",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Grant's Scotch Whisky", ml: "20" },
+          { name: "Sweet Vermouth", ml: "20" },
+          { name: "Cherry Brandy", ml: "20" },
+          { name: "Orange Juice", ml: "20" }
+        ],
+        garnish: "Orange Zest", straw: false,
+        color: "#ea580c", color2: "#c2410c", liquidStyle: "solid",
+        memo: "スコッチ20・スイートベルモット20・チェリーブランデー20・オレンジジュース20ml（各20ml）。Shake & Fine Strain、ガーニッシュは Orange Zest。",
+        origin: "スコッチ・スイートベルモット・チェリーブランデー・オレンジジュースを同量ずつ合わせたクラシック。",
+        tips: "4材料がすべて20mlずつで、飾りは Orange Zest。"
+      },
+
+      // p.329
+      {
+        id: 58, page: "p.329", name: "APPLE MARTINI",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Vodka", ml: "40" },
+          { name: "Apple Liqueur", ml: "20" },
+          { name: "Fresh Lemon Juice", ml: "30" },
+          { name: "Sugar Syrup", ml: "10" }
+        ],
+        garnish: "Lemon Zest", straw: false,
+        color: "#84cc16", color2: "#a3e635", liquidStyle: "solid",
+        memo: "ウォッカ40・アップルリキュール20・フレッシュレモンジュース30・シュガーシロップ10ml。Shake & Fine Strain、ガーニッシュは Lemon Zest。",
+        origin: "ウォッカとアップルリキュールにレモンとシロップを合わせたカクテル。",
+        tips: "40・20・30・10の分量で、リキュールが Apple Liqueur、飾りは Lemon Zest。"
+      },
+      {
+        id: 59, page: "p.329", name: "KAMIKAZE",
+        glass: "Shooter", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Vodka", ml: "20" },
+          { name: "Triple Sec", ml: "10" },
+          { name: "Fresh Lime Juice", ml: "10" }
+        ],
+        garnish: "None", straw: false,
+        color: "#e2e8f0", color2: "#cbd5e1", liquidStyle: "solid",
+        memo: "グラスは Shooter、氷は None、技法は Shake & Fine Strain。ウォッカ20・トリプルセック10・フレッシュライムジュース10ml。ガーニッシュは None。",
+        origin: "ウォッカ・トリプルセック・ライムジュースをシェイクして作るシューター系カクテル。",
+        tips: "Vodka 20・Triple Sec 10・Fresh Lime Juice 10ml、グラスは Shooter。"
+      },
+      {
+        id: 60, page: "p.329", name: "SINGAPORE SLING",
+        glass: "Highball / Sling", ice: "Cubed", method: "Shake & Strain",
+        ingredients: [
+          { name: "Aromatic Bitters", ml: "1 Dash" },
+          { name: "Grenadine", ml: "1 Dash" },
+          { name: "Benedictine D.O.M", ml: "5" },
+          { name: "Triple Sec", ml: "5" },
+          { name: "Cherry Brandy", ml: "10" },
+          { name: "Fresh Lime Juice", ml: "10" },
+          { name: "Gin", ml: "20" },
+          { name: "Pineapple Juice", ml: "80" }
+        ],
+        garnish: "Pineapple Wedge & Cherry", straw: false,
+        color: "#fb7185", color2: "#fda4af", liquidStyle: "fizzy",
+        memo: "グラスは Highball / Sling、氷は Cubed、技法は Shake & Strain。アロマティックビターズ1ダッシュ・グレナデン1ダッシュ・ベネディクティン5・トリプルセック5・チェリーブランデー10・フレッシュライムジュース10・ジン20・パイナップルジュース80ml。Pineapple Wedge & Cherry。",
+        origin: "ジンやチェリーブランデー、パイナップルジュースなどを組み合わせたトロピカルなロングカクテル。",
+        tips: "パイナップルジュース80・ジン20・チェリーブランデー10・ライム10・ベネディクティン5・トリプルセック5・ビターズ1ダッシュ・グレナデン1ダッシュ。"
+      },
+
+      // p.330
+      {
+        id: 61, page: "p.330", name: "GIMLET",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Stir & Julep Strain",
+        ingredients: [
+          { name: "Gin", ml: "60" },
+          { name: "Lime Cordial", ml: "10" }
+        ],
+        garnish: "Lime Zest", straw: false,
+        color: "#ecfccb", color2: "#d9f99d", liquidStyle: "solid",
+        memo: "グラスは Chilled Martini / Coupe、氷は None、技法は Stir & Julep Strain。ジン60ml・ライムコーディアル10ml。ガーニッシュは Lime Zest。",
+        origin: "ジンとライムコーディアルを組み合わせたクラシックなショートカクテル。",
+        tips: "Gin 60ml・Lime Cordial 10ml をステアしてジュレップストレイン、飾りは Lime Zest。"
+      },
+      {
+        id: 62, page: "p.330", name: "MARTINEZ",
+        glass: "Chilled Martini / Coupe", ice: "None", method: "Stir & Julep Strain",
+        ingredients: [
+          { name: "Orange Bitters", ml: "2 Dashes" },
+          { name: "Maraschino", ml: "1 Barspoon" },
+          { name: "Sweet Vermouth", ml: "20" },
+          { name: "Gin", ml: "60" }
+        ],
+        garnish: "Lemon Zest", straw: false,
+        color: "#991b1b", color2: "#7f1d1d", liquidStyle: "solid",
+        memo: "グラスは Chilled Martini / Coupe、氷は None、技法は Stir & Julep Strain。オレンジビターズ2ダッシュ・マラスキーノ1バースプーン・スイートベルモット20・ジン60ml。Lemon Zest。",
+        origin: "マンハッタンとドライマティーニの中間のようなクラシックカクテル。",
+        tips: "ジン60・スイートベルモット20・マラスキーノ1バースプーン・オレンジビターズ2ダッシュ、飾りは Lemon Zest。"
+      },
+      {
+        id: 63, page: "p.330", name: "SAZERAC",
+        glass: "Rocks", ice: "None", method: "Rinse, Stir & Julep Strain",
+        ingredients: [
+          { name: "Absinthe", ml: "Rinse" },
+          { name: "Peychaud's Bitters", ml: "3 Dashes" },
+          { name: "Cognac or Rye", ml: "60" },
+          { name: "Sugar Syrup", ml: "10" }
+        ],
+        garnish: "Lemon Zest", straw: false,
+        color: "#d97706", color2: "#b45309", liquidStyle: "solid",
+        memo: "グラスは Rocks、氷は None、技法は Rinse, Stir & Julep Strain。アブサンRinse・ペイショーズビターズ3ダッシュ・コニャックまたはライ60・シュガーシロップ10ml。Lemon Zest。",
+        origin: "ニューオーリンズ発祥とされる歴史あるクラシックカクテル。",
+        tips: "グラスをアブサンでリンスし、氷なしでステア＆ジュレップストレイン、飾りは Lemon Zest。"
+      },
+
+      // p.331
+      {
+        id: 64, page: "p.331", name: "ZOMBIE",
+        glass: "Highball / Tiki Mug", ice: "Crushed", method: "Shake & Strain",
+        ingredients: [
+          { name: "Aromatic Bitters", ml: "4 Dashes" },
+          { name: "Absinthe", ml: "2 Dashes" },
+          { name: "Overproof Rum", ml: "10" },
+          { name: "Grenadine", ml: "10" },
+          { name: "Dark Rum", ml: "20" },
+          { name: "Light Rum", ml: "20" },
+          { name: "Fresh lime Juice", ml: "20" },
+          { name: "Cinnamon Syrup", ml: "20" },
+          { name: "Grapefruit Juice", ml: "20" }
+        ],
+        garnish: "Mint Sprig", straw: true,
+        color: "#d97706", color2: "#b45309", liquidStyle: "fizzy",
+        memo: "グラスは Highball / Tiki Mug、氷は Crushed、技法は Shake & Strain。アロマティックビターズ4ダッシュ・アブサン2ダッシュ・オーバープルーフグラム10・グレナデン10・ダークラム20・ライトラム20・フレッシュライムジュース20・シナモンシロップ20・グレープフルーツジュース20ml。Mint Sprig。",
+        origin: "複数のラムや柑橘、シロップ、ビターズ・アブサンを組み合わせたティキカクテル。",
+        tips: "ダークラム・ライトラム・ライム・シナモンシロップ・グレープフルーツが各20ml、オーバープルーフグラム10・グレナデン10ml。"
+      },
+      {
+        id: 65, page: "p.331", name: "PINA COLADA",
+        glass: "Highball / Hurricane", ice: "Cubed", method: "Shake & Strain",
+        ingredients: [
+          { name: "Light Rum", ml: "40" },
+          { name: "Coconut Liqueur", ml: "20" },
+          { name: "Fresh Lime Juice", ml: "10" },
+          { name: "Pineapple Juice", ml: "60" },
+          { name: "Coco Re'al Coconut Cream", ml: "40" }
+        ],
+        garnish: "Pineapple Wedge & Cherry", straw: false,
+        color: "#fef3c7", color2: "#fde68a", liquidStyle: "fizzy",
+        memo: "グラスは Highball / Hurricane、氷は Cubed、技法は Shake & Strain。ライトラム40・ココナッツリキュール20・フレッシュライムジュース10・パイナップルジュース60・ココナッツクリーム40ml。Pineapple Wedge & Cherry。",
+        origin: "パイナップルとココナッツ、ラムを組み合わせたトロピカルカクテルの代表格。",
+        tips: "パイナップルジュース60・ライトラム40・ココナッツクリーム40・ココナッツリキュール20・ライム10ml。"
+      },
+      {
+        id: 66, page: "p.331", name: "LEMON DROP",
+        glass: "Shooter", ice: "None", method: "Shake & Fine Strain",
+        ingredients: [
+          { name: "Vodka", ml: "20" },
+          { name: "Fresh Lemon Juice", ml: "10" },
+          { name: "Sugar Syrup", ml: "10" }
+        ],
+        garnish: "Sugar coated lemon wedge", straw: false,
+        color: "#fef9c3", color2: "#fef08a", liquidStyle: "solid",
+        memo: "グラスは Shooter、氷は None、技法は Shake & Fine Strain。ウォッカ20・フレッシュレモンジュース10・シュガーシロップ10ml。ガーニッシュは Sugar coated lemon wedge。",
+        origin: "ウォッカとレモン、シロップをシェイクして作る甘酸っぱいシューターカクテル。",
+        tips: "Vodka 20・Fresh Lemon Juice 10・Sugar Syrup 10ml、グラスは Shooter、飾りは Sugar coated lemon wedge。"
+      }
+    ];
+
+    // =========================================================================
+    // 2. たまごっち風キャラクター（全6種 × 11段階進化＝66EXPサイクル）
+    // =========================================================================
+    const MONSTER_DEX = [
+      { id: 1, name: "シトラっち", title: "柑橘の精霊", desc: "ライムとレモンの爽やかな香りから生まれたフレッシュなバー相棒。" },
+      { id: 2, name: "ベリーナ", title: "ルビーの歌姫", desc: "クランベリーやラズベリーのように華やかで甘酸っぱい人気者。" },
+      { id: 3, name: "ビターズン", title: "琥珀の紳士", desc: "アンゴスチュラやカンパリの奥深い苦味を愛する渋いバーテンダー。" },
+      { id: 4, name: "ティキっち", title: "南国の守り神", desc: "パイナップルやラムのトロピカルな楽園からやってきた陽気な精霊。" },
+      { id: 5, name: "バブルン", title: "泡の貴公子", desc: "シャンパンやソーダの繊細な気泡とともに舞うエレガントな相棒。" },
+      { id: 6, name: "マエストロ", title: "伝説の総支配人", desc: "全66種のレシピを極めた者だけが導ける究極のバーマスター。" }
+    ];
+
+    const STAGE_TITLES = [
+      "タマゴ期",
+      "ベビー期",
+      "キッズ期",
+      "見習い期",
+      "シェイカー期",
+      "バーテンダー期",
+      "シニア期",
+      "ミクソロジスト期",
+      "ヘッドバーテンダー期",
+      "チャンピオン期",
+      "マスター期（最大形態）"
+    ];
+
+    // =========================================================================
+    // 3. 永続化ステート管理（EXP・形態・図鑑はリセットしても絶対保護）
+    // =========================================================================
+    const STORAGE_KEY = "cocktail_flashcards_v6_full";
+
+    function createDefaultCardState() {
+      return {
+        glass: "",
+        ice: "",
+        method: "",
+        ingredients: Array.from({ length: 10 }, () => ({ name: "", ml: "" })),
+        garnish: "",
+        straw: null,
+        checked: false,
+        perfect: false,
+        hideAnswers: false,
+        unlockedImage: false,
+        results: null
+      };
+    }
+
+    let state = {
+      totalExp: 0,
+      earnedCocktailIds: [],
+      unlockedMonsters: [],
+      viewMode: "single",
+      deckOrder: COCKTAILS.map(c => c.id),
+      currentDeckPos: 0,
+      cards: {}
+    };
+
+    let pickerTabMode = "pages";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.totalExp = typeof parsed.totalExp === "number" ? parsed.totalExp : 0;
+          state.earnedCocktailIds = Array.isArray(parsed.earnedCocktailIds) ? parsed.earnedCocktailIds : [];
+          state.unlockedMonsters = Array.isArray(parsed.unlockedMonsters) ? parsed.unlockedMonsters : [];
+          state.viewMode = parsed.viewMode === "all" ? "all" : "single";
+          if (Array.isArray(parsed.deckOrder) && parsed.deckOrder.length === COCKTAILS.length) {
+            state.deckOrder = parsed.deckOrder;
+          }
+          state.currentDeckPos = typeof parsed.currentDeckPos === "number"
+            ? Math.max(0, Math.min(COCKTAILS.length - 1, parsed.currentDeckPos))
+            : 0;
+          state.cards = parsed.cards && typeof parsed.cards === "object" ? parsed.cards : {};
+        }
+      } catch (e) {
+        console.warn("Storage load failed:", e);
+      }
+
+      COCKTAILS.forEach(c => {
+        if (!state.cards[c.id]) {
+          state.cards[c.id] = createDefaultCardState();
+        } else {
+          const card = state.cards[c.id];
+          if (!Array.isArray(card.ingredients) || card.ingredients.length !== 10) {
+            const fixed = Array.from({ length: 10 }, (_, idx) => (card.ingredients && card.ingredients[idx]) || { name: "", ml: "" });
+            card.ingredients = fixed;
+          }
+        }
+      });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Storage save failed:", e);
+      }
+    }
+
+    // =========================================================================
+    // 4. 柔軟な採点ロジック（カタカナ・ブランド省略・部分一致・同義語対応）
+    // =========================================================================
+    const SYNONYM_GROUPS = [
+      ["martini", "マティーニ", "カクテルグラス", "cocktail"],
+      ["rocks", "ロック", "オールドファッションド", "oldfashioned"],
+      ["highball", "ハイボール", "コリンズ", "collins"],
+      ["champagneflute", "フルート", "シャンパンフルート", "flute"],
+      ["hurricane", "ハリケーン"],
+      ["shooter", "シューター", "ショット", "shot"],
+      ["coppermug", "銅マグ", "カッパーマグ", "マグ"],
+      ["julepcup", "ジュレップカップ", "ジュレップ"],
+      ["largewine", "ワイングラス", "wine"],
+      ["cubed", "キューブ", "かち割り", "ブロック"],
+      ["crushed", "クラッシュ", "クラッシュアイス"],
+      ["none", "なし", "無し", "氷なし", "ストレート"],
+      ["shakeandfinestrain", "シェイクアンドファインストレイン", "シェイクファインストレイン", "ダブルストレイン"],
+      ["shakeandstrain", "シェイクアンドストレイン", "シェイクストレイン", "シェイク"],
+      ["dryshakeandshake", "ドライシェイクアンドシェイク", "ドライシェイク", "リバースドライシェイク"],
+      ["stirandstrain", "ステアアンドストレイン", "ステア"],
+      ["buildandstir", "ビルドアンドステア", "ビルドステア"],
+      ["build", "ビルド"],
+      ["roll", "ロール", "ローリング"],
+      ["layer", "レイヤー", "フロート", "プースカフェ"],
+      ["muddleandbuild", "マドルアンドビルド", "マドルビルド"],
+      ["muddleandchurn", "マドルアンドチャーン", "マドルチャーン", "チャーン"],
+      ["blend", "ブレンド", "ブレンダー", "フローズン"],
+      ["gin", "ジン", "タンカレー", "tanqueray"],
+      ["vodka", "ウォッカ", "ウオッカ", "ケテルワン", "ketelone"],
+      ["vodkacitron", "シトロンウォッカ", "ウォッカシトロン", "ケテルワンシトロン"],
+      ["whiterum", "ホワイトラム", "ラム", "パンペロブランコ", "pamperoblanco"],
+      ["darkrum", "ダークラム", "ゴスリング", "goslings"],
+      ["agedrum", "エイジドラム", "ゴールドラム", "アプルトン", "appletonestate"],
+      ["blancotequila", "ブランコテキーラ", "テキーラブランコ", "テキーラ", "ドンフリオ", "donjulio"],
+      ["reposadotequila", "レポサドテキーラ", "テキーラレポサド", "ドンフリオレポサド"],
+      ["bourbon", "バーボン", "バーボンウイスキー", "ブレット", "bulleit"],
+      ["ryewhiskey", "ライウイスキー", "ライ", "ブレットライ"],
+      ["scotchwhisky", "スコッチウイスキー", "スコッチ", "ジョニーウォーカー", "johnniewalkerblack"],
+      ["blendedscotch", "ブレンデッドスコッチ", "スコッチウイスキー", "ジョニーウォーカーブラック"],
+      ["islaysinglemalt", "アイラシングルモルト", "アイラモルト", "ラガヴーリン", "lagavulin16"],
+      ["brandy", "ブランデー", "ヘネシー", "hennessyvs"],
+      ["cognac", "コニャック", "ブランデー", "ヘネシー"],
+      ["cointreau", "コアントロー", "ホワイトキュラソー", "トリプルセック", "triplesec"],
+      ["orangecuracao", "オレンジキュラソー", "キュラソー"],
+      ["sweetvermouth", "スイートベルモット", "スウィートベルモット", "ベルモットロッソ"],
+      ["dryvermouth", "ドライベルモット", "フレンチベルモット"],
+      ["lilletblanc", "リレブラン", "リレ"],
+      ["campari", "カンパリ"],
+      ["aperol", "アペロール"],
+      ["kahlua", "カルーア", "コーヒーリキュール"],
+      ["baileysirishcream", "ベイリーズ", "アイリッシュクリーム"],
+      ["grandmarnier", "グランマルニエ", "グランマニエ"],
+      ["maraschinoliqueur", "マラスキーノ", "マラスキーノリキュール"],
+      ["cremedeviolette", "クレームドバイオレット", "バイオレットリキュール", "パルフェタムール"],
+      ["cremedecassis", "クレームドカシス", "カシス", "カシスリキュール"],
+      ["cremedemure", "クレームドミュール", "ブラックベリーリキュール"],
+      ["cremedementhewhite", "ホワイトミント", "クレームドミントホワイト", "ペパーミントホワイト"],
+      ["cremedementhegreen", "グリーンミント", "クレームドミントグリーン", "ペパーミントグリーン"],
+      ["cremedecacaodark", "ダークカカオ", "クレームドカカオダーク", "カカオリキュール"],
+      ["cremedecacaowhite", "ホワイトカカオ", "クレームドカカオホワイト"],
+      ["greenchartreuse", "グリーンシャルトリューズ", "シャルトリューズヴェール", "シャルトリューズ"],
+      ["amaretto", "アマレット"],
+      ["midori", "ミドリ", "メロンリキュール"],
+      ["chambord", "シャンボール", "ラズベリーリキュール"],
+      ["drambuie", "ドランブイ"],
+      ["peachschnapps", "ピーチシュナップス", "ピーチリキュール", "ペシェ"],
+      ["cherryheering", "チェリーヒーリング", "チェリーブランデー"],
+      ["benedictine", "ベネディクティン", "ベネディクティンdom"],
+      ["passoa", "パッソア", "パッションフルーツリキュール"],
+      ["amarononino", "アマーロノニーノ", "アマーロ"],
+      ["absinthe", "アブサン"],
+      ["tawnyport", "トウニーポート", "ポートワイン"],
+      ["prosecco", "プロセッコ", "スパークリングワイン"],
+      ["champagne", "シャンパン", "シャンパーニュ"],
+      ["shirazredwine", "シラーズ赤ワイン", "赤ワイン", "シラーズ"],
+      ["cachaca", "カシャッサ", "ピンガ"],
+      ["pisco", "ピスコ"],
+      ["jackdaniels", "ジャックダニエル", "テネシーウイスキー"],
+      ["vanillavodka", "バニラウォッカ"],
+      ["lemonjuice", "レモンジュース", "レモン果汁", "レモン"],
+      ["limejuice", "ライムジュース", "ライム果汁", "ライム"],
+      ["orangejuice", "オレンジジュース", "オレンジ"],
+      ["grapefruitjuice", "グレープフルーツジュース", "グレープフルーツ"],
+      ["pineapplejuice", "パイナップルジュース", "パインジュース", "パイナップル"],
+      ["cranberryjuice", "クランベリージュース", "クランベリー"],
+      ["tomatojuice", "トマトジュース", "トマト"],
+      ["whitepeachpuree", "ホワイトピーチピューレ", "白桃ピューレ", "ピーチピューレ"],
+      ["passionfruitpuree", "パッションフルーツピューレ"],
+      ["sugarsyrup", "シュガーシロップ", "シンプルシロップ", "ガムシロップ"],
+      ["castersugar", "カスターシュガー", "グラニュー糖", "砂糖"],
+      ["sugarcube", "角砂糖", "シュガーキューブ"],
+      ["orgeatsyrup", "オルジェーシロップ", "オルジェー", "アーモンドシロップ"],
+      ["agavesyrup", "アガベシロップ", "アガベ"],
+      ["raspberrysyrup", "ラズベリーシロップ", "フランボワーズシロップ"],
+      ["vanillasyrup", "バニラシロップ"],
+      ["honeygingersyrup", "ハニージンジャーシロップ", "蜂蜜生姜シロップ"],
+      ["grenadine", "グレナデンシロップ", "グレナデン"],
+      ["sodawater", "ソーダ", "炭酸水", "クラブソーダ"],
+      ["cola", "コーラ", "コカコーラ"],
+      ["gingerbeer", "ジンジャービア"],
+      ["gingerale", "ジンジャーエール"],
+      ["lemonade", "レモネード", "スプライト"],
+      ["pinkgrapefruitsoda", "ピンクグレープフルーツソーダ", "グレープフルーツソーダ"],
+      ["cream", "生クリーム", "クリーム", "フレッシュクリーム"],
+      ["coconutcream", "ココナッツクリーム", "ココナッツミルク"],
+      ["eggwhite", "卵白", "エッグホワイト"],
+      ["freshespresso", "エスプレッソ", "フレッシュエスプレッソ"],
+      ["angosturabitters", "アンゴスチュラビターズ", "ビターズ"],
+      ["peychaudsbitters", "ペイショーズビターズ"],
+      ["worcestershiresauce", "ウスターソース", "ウスターシャーソース"],
+      ["tabasco", "タバスコ"],
+      ["saltandblackpepper", "塩胡椒", "塩コショウ", "ソルトアンドペッパー"],
+      ["mintleaves", "ミントの葉", "ミント", "フレッシュミント"],
+      ["limewedges", "ライムウェッジ", "カットライム", "ライム"],
+      ["limewedge", "ライムウェッジ", "ライム", "カットライム"],
+      ["limewheel", "ライムホイール", "ライムスライス", "ライム"],
+      ["lemonwedge", "レモンウェッジ", "レモン", "カットレモン"],
+      ["lemonslice", "レモンスライス", "レモン"],
+      ["lemonspiral", "レモンスパイラル", "レモンピール"],
+      ["lemontwist", "レモンツイスト", "レモンピール"],
+      ["orangewedge", "オレンジウェッジ", "オレンジ"],
+      ["orangeslice", "オレンジスライス", "オレンジ"],
+      ["orangetwist", "オレンジツイスト", "オレンジピール"],
+      ["grapefruitwedge", "グレープフルーツウェッジ", "グレープフルーツ"],
+      ["grapefruittwist", "グレープフルーツツイスト", "グレープフルーツピール"],
+      ["maraschinocherry", "マラスキーノチェリー", "チェリー", "レッドチェリー"],
+      ["celerystickandlemonwedge", "セロリスティックとレモン", "セロリ", "セロリスティック"],
+      ["gratednutmeg", "ナツメグ", "おろしナツメグ"],
+      ["3coffeebeans", "コーヒー豆3粒", "コーヒー豆"],
+      ["mintsprig", "ミントの穂先", "ミント", "ミントスプリッグ"],
+      ["olivesorlemontwist", "オリーブまたはレモンツイスト", "オリーブ", "レモンツイスト"],
+      ["halfsaltrimandlimewedge", "ハーフソルトリムとライム", "ソルトリム", "スノースタイル"],
+      ["halfsugarrim", "ハーフシュガーリム", "シュガーリム", "スノースタイル"],
+      ["pineapplewedgeandcherry", "パイナップルとチェリー", "パイナップル", "パインとチェリー"],
+      ["candiedginger", "キャンディードジンジャー", "生姜糖", "ジンジャー"],
+      ["halfpassionfruit", "ハーフパッションフルーツ", "パッションフルーツ"]
+    ];
+
+    function normalizeText(str) {
+      if (!str) return "";
+      let s = String(str).toLowerCase().trim();
+      s = s.replace(/[（）()・＆&'’".,\-_/\\\s　]/g, "");
+      s = s.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+      return s;
+    }
+
+    function stripBrandParens(str) {
+      return String(str || "").replace(/\([^)]*\)/g, "").trim();
+    }
+
+    function isFlexibleTextMatch(userVal, targetVal) {
+      const uNorm = normalizeText(userVal);
+      const tNorm = normalizeText(targetVal);
+      if (!uNorm || !tNorm) return false;
+      if (uNorm === tNorm) return true;
+
+      const tNoBrand = normalizeText(stripBrandParens(targetVal));
+      if (tNoBrand && uNorm === tNoBrand) return true;
+
+      if (uNorm.length >= 2 && (tNorm.includes(uNorm) || (tNoBrand && tNoBrand.includes(uNorm)))) {
+        return true;
+      }
+      if (tNoBrand && tNoBrand.length >= 3 && uNorm.includes(tNoBrand)) {
+        return true;
+      }
+
+      for (const group of SYNONYM_GROUPS) {
+        const normGroup = group.map(normalizeText);
+        const targetInGroup = normGroup.some(g => g === tNorm || g === tNoBrand || tNorm.includes(g));
+        if (targetInGroup) {
+          const userInGroup = normGroup.some(g => g === uNorm || (uNorm.length >= 2 && g.includes(uNorm)) || (g.length >= 3 && uNorm.includes(g)));
+          if (userInGroup) return true;
+        }
+      }
+      return false;
+    }
+
+    function isFlexibleMlMatch(userMl, targetMl) {
+      const u = normalizeText(userMl).replace(/ml$|mls$|ミリ$/g, "");
+      const t = normalizeText(targetMl).replace(/ml$|mls$|ミリ$/g, "");
+      if (!u || !t) return false;
+      if (u === t) return true;
+
+      const uNum = parseFloat(u);
+      const tNum = parseFloat(t);
+      if (!isNaN(uNum) && !isNaN(tNum) && Math.abs(uNum - tNum) < 0.01) {
+        return true;
+      }
+
+      const mlSynonyms = [
+        ["top", "トップ", "アップ", "full", "適量", "満たす"],
+        ["dash", "1dash", "ダッシュ", "1ダッシュ", "少々"],
+        ["2dashes", "2dash", "2ダッシュ"],
+        ["3dashes", "3dash", "3ダッシュ"],
+        ["2drops", "2drop", "2ドロップ", "2滴"],
+        ["3drops", "3drop", "3ドロップ", "3滴"],
+        ["rinse", "リンス", "霧吹き"],
+        ["pinch", "ピンチ", "ひとつまみ", "少々"],
+        ["2barspoons", "2bsp", "2バースプーン", "バースプーン2"],
+        ["810", "8〜10", "8から10", "810枚", "適量"],
+        ["68", "6〜8", "6から8", "68枚", "適量"]
+      ];
+      for (const grp of mlSynonyms) {
+        const nGrp = grp.map(normalizeText);
+        if (nGrp.includes(u) && nGrp.includes(t)) return true;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 5. 行操作（🔼 上詰め / 🔽 下ずらし / ✕ 行消去）と採点処理
+    // =========================================================================
+    function shiftRowUp(cocktailId, rowIndex) {
+      const card = state.cards[cocktailId];
+      if (!card) return;
+      for (let i = rowIndex; i < 9; i++) {
+        card.ingredients[i] = { ...card.ingredients[i + 1] };
+      }
+      card.ingredients[9] = { name: "", ml: "" };
+      saveState();
+      renderCards();
+    }
+
+    function shiftRowDown(cocktailId, rowIndex) {
+      const card = state.cards[cocktailId];
+      if (!card) return;
+      for (let i = 9; i > rowIndex; i--) {
+        card.ingredients[i] = { ...card.ingredients[i - 1] };
+      }
+      card.ingredients[rowIndex] = { name: "", ml: "" };
+      saveState();
+      renderCards();
+    }
+
+    function clearIngredientRow(cocktailId, rowIndex) {
+      const card = state.cards[cocktailId];
+      if (!card || !card.ingredients[rowIndex]) return;
+      card.ingredients[rowIndex] = { name: "", ml: "" };
+      saveState();
+      renderCards();
+    }
+
+    function checkAnswer(cocktailId) {
+      const cocktail = COCKTAILS.find(c => c.id === cocktailId);
+      const card = state.cards[cocktailId];
+      if (!cocktail || !card) return;
+
+      const glassOk = isFlexibleTextMatch(card.glass, cocktail.glass);
+      const iceOk = isFlexibleTextMatch(card.ice, cocktail.ice);
+      const methodOk = isFlexibleTextMatch(card.method, cocktail.method);
+      const garnishOk = isFlexibleTextMatch(card.garnish, cocktail.garnish);
+      const strawOk = card.straw === cocktail.straw;
+
+      const targetIngs = cocktail.ingredients;
+      const matchedTargetFlags = new Array(targetIngs.length).fill(false);
+      const ingRowsResult = [];
+      let ingCorrectCount = 0;
+
+      for (let i = 0; i < 10; i++) {
+        const uName = (card.ingredients[i]?.name || "").trim();
+        const uMl = (card.ingredients[i]?.ml || "").trim();
+
+        if (!uName && !uMl) {
+          ingRowsResult.push({ nameStatus: "empty", mlStatus: "empty" });
+          continue;
+        }
+
+        let foundIdx = -1;
+        for (let t = 0; t < targetIngs.length; t++) {
+          if (!matchedTargetFlags[t] && isFlexibleTextMatch(uName, targetIngs[t].name)) {
+            foundIdx = t;
+            break;
+          }
+        }
+
+        if (foundIdx !== -1) {
+          matchedTargetFlags[foundIdx] = true;
+          const mlOk = isFlexibleMlMatch(uMl, targetIngs[foundIdx].ml);
+          ingRowsResult.push({
+            nameStatus: "correct",
+            mlStatus: mlOk ? "correct" : "wrong"
+          });
+          if (mlOk) ingCorrectCount++;
+        } else {
+          ingRowsResult.push({
+            nameStatus: "wrong",
+            mlStatus: uMl ? "wrong" : "empty"
+          });
+        }
+      }
+
+      const maxScore = 5 + targetIngs.length;
+      const score = (glassOk ? 1 : 0) + (iceOk ? 1 : 0) + (methodOk ? 1 : 0) + (garnishOk ? 1 : 0) + (strawOk ? 1 : 0) + ingCorrectCount;
+      const isPerfect = (score === maxScore);
+
+      card.checked = true;
+      card.hideAnswers = false;
+      card.perfect = isPerfect;
+      card.results = {
+        glass: glassOk,
+        ice: iceOk,
+        method: methodOk,
+        garnish: garnishOk,
+        straw: strawOk,
+        ingRows: ingRowsResult,
+        score,
+        maxScore
+      };
+
+      if (isPerfect) {
+        card.unlockedImage = true;
+        if (!state.earnedCocktailIds.includes(cocktail.id)) {
+          state.earnedCocktailIds.push(cocktail.id);
+          state.totalExp += 1;
+
+          const completedDexIndex = Math.floor(state.totalExp / 66);
+          if (completedDexIndex >= 1 && completedDexIndex <= MONSTER_DEX.length) {
+            if (!state.unlockedMonsters.includes(completedDexIndex)) {
+              state.unlockedMonsters.push(completedDexIndex);
+              const mon = MONSTER_DEX[completedDexIndex - 1];
+              showToast(`🎊 66種達成！『No.${mon.id} ${mon.name}』がカクテル図鑑に登録されました！`);
+            } else {
+              showToast(`🎉 パーフェクト！+1 EXP獲得（総EXP: ${state.totalExp}）`);
+            }
+          } else {
+            showToast(`🎉 パーフェクト！+1 EXP獲得（総EXP: ${state.totalExp}）`);
+          }
+        } else {
+          showToast("🎉 パーフェクト！（このカクテルのEXPは獲得済みです）");
+        }
+      } else {
+        showToast(`📝 採点完了：${score} / ${maxScore} 点（赤枠を見直してみよう！）`);
+      }
+
+      saveState();
+      updateTopConsole();
+      renderCards();
+    }
+
+    function toggleHideAnswers(cocktailId) {
+      const card = state.cards[cocktailId];
+      if (!card) return;
+      card.hideAnswers = !card.hideAnswers;
+      saveState();
+      renderCards();
+    }
+
+    function resetSingleCard(cocktailId) {
+      state.cards[cocktailId] = createDefaultCardState();
+      saveState();
+      updateTopConsole();
+      renderCards();
+      showToast("↺ 入力とカクテル画像をリセットしました（EXPはそのまま保護）");
+    }
+
+    // =========================================================================
+    // 6. たまごっち風キャラクター・超高精細フルカラー描画（288x288・96x96グリッド）
+    // =========================================================================
+    function getTamaStatus() {
+      const cycleIndex = Math.floor(state.totalExp / 66) % MONSTER_DEX.length;
+      const monster = MONSTER_DEX[cycleIndex];
+      const currentCycleExp = state.totalExp % 66;
+      const stageIndex = Math.min(10, Math.floor(currentCycleExp / 6));
+      const stageTitle = STAGE_TITLES[stageIndex];
+      const nextThreshold = (stageIndex + 1) * 6;
+      const toNext = stageIndex < 10 ? Math.max(1, nextThreshold - currentCycleExp) : 0;
+      return { monster, currentCycleExp, stageIndex, stageTitle, toNext };
+    }
+
+    function drawMonsterSprite(canvas, monsterId, stageIndex) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const p = (x, y, pw, ph, col) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.round(x) * 3, Math.round(y) * 3, Math.round(pw) * 3, Math.round(ph) * 3);
+      };
+
+      const fillDisc = (cx, cy, r, col) => {
+        ctx.fillStyle = col;
+        for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) {
+          const halfW = Math.round(Math.sqrt(Math.max(0, r * r - dy * dy)));
+          if (halfW > 0) {
+            ctx.fillRect((Math.round(cx) - halfW) * 3, (Math.round(cy) + dy) * 3, (halfW * 2) * 3, 3);
+          }
+        }
+      };
+
+      const themes = {
+        1: { body: "#a3e635", shade: "#65a30d", light: "#ecfccb", accent: "#facc15", cheek: "#fb7185" },
+        2: { body: "#fb7185", shade: "#be123c", light: "#ffe4e6", accent: "#f43f5e", cheek: "#fda4af" },
+        3: { body: "#f59e0b", shade: "#b45309", light: "#fef3c7", accent: "#1e293b", cheek: "#fb923c" },
+        4: { body: "#fb923c", shade: "#c2410c", light: "#ffedd5", accent: "#10b981", cheek: "#f43f5e" },
+        5: { body: "#38bdf8", shade: "#0284c7", light: "#e0f2fe", accent: "#f472b6", cheek: "#fda4af" },
+        6: { body: "#c084fc", shade: "#7e22ce", light: "#f3e8ff", accent: "#facc15", cheek: "#f472b6" }
+      };
+      const t = themes[monsterId] || themes[1];
+      const outline = "#1e1b4b";
+
+      p(26, 86, 44, 4, "rgba(15, 23, 42, 0.25)");
+
+      if (stageIndex === 0) {
+        fillDisc(48, 54, 24, outline);
+        fillDisc(48, 42, 18, outline);
+        fillDisc(48, 54, 21, "#ffffff");
+        fillDisc(48, 42, 15, "#ffffff");
+        fillDisc(44, 38, 8, "#f8fafc");
+        fillDisc(38, 48, 4, t.body);
+        fillDisc(56, 56, 5, t.accent);
+        fillDisc(48, 34, 3, t.shade);
+        p(34, 54, 6, 2, outline);
+        p(40, 50, 6, 2, outline);
+        p(46, 56, 6, 2, outline);
+        p(52, 52, 6, 2, outline);
+        p(58, 56, 4, 2, outline);
+        return;
+      }
+
+      if (stageIndex === 1) {
+        fillDisc(48, 60, 22, outline);
+        fillDisc(48, 60, 19, t.body);
+        fillDisc(42, 52, 10, t.light);
+        p(30, 74, 36, 4, t.shade);
+        p(46, 30, 4, 10, outline);
+        fillDisc(40, 30, 5, "#22c55e");
+        fillDisc(56, 30, 5, "#4ade80");
+        fillDisc(40, 60, 4, outline);
+        fillDisc(56, 60, 4, outline);
+        p(38, 58, 2, 2, "#ffffff");
+        p(54, 58, 2, 2, "#ffffff");
+        fillDisc(33, 65, 3, t.cheek);
+        fillDisc(63, 65, 3, t.cheek);
+        p(45, 66, 6, 2, outline);
+        return;
+      }
+
+      const radius = stageIndex >= 7 ? 25 : (stageIndex >= 4 ? 23 : 21);
+      const cy = 56;
+
+      if (monsterId === 1) {
+        fillDisc(28, 36, 8, "#4d7c0f");
+        fillDisc(28, 36, 5, "#a3e635");
+        fillDisc(68, 36, 8, "#eab308");
+        fillDisc(68, 36, 5, "#fef08a");
+      } else if (monsterId === 2) {
+        fillDisc(34, 30, 7, "#facc15");
+        fillDisc(62, 30, 7, "#facc15");
+        fillDisc(48, 32, 5, "#f43f5e");
+      } else if (monsterId === 3) {
+        p(30, 28, 36, 4, outline);
+        p(34, 14, 28, 14, "#1e293b");
+        p(34, 24, 28, 3, "#dc2626");
+      } else if (monsterId === 4) {
+        p(46, 14, 4, 18, "#ef4444");
+        p(38, 18, 4, 16, "#facc15");
+        p(54, 18, 4, 16, "#10b981");
+      } else if (monsterId === 5) {
+        fillDisc(38, 28, 5, "#ffffff");
+        fillDisc(48, 24, 6, "#bae6fd");
+        fillDisc(58, 28, 5, "#ffffff");
+      } else {
+        fillDisc(40, 22, 8, "#ffffff");
+        fillDisc(48, 20, 9, "#ffffff");
+        fillDisc(56, 22, 8, "#ffffff");
+        p(34, 26, 28, 5, "#facc15");
+      }
+
+      fillDisc(48, cy, radius + 3, outline);
+      fillDisc(48, cy, radius, t.body);
+      fillDisc(41, cy - 8, Math.floor(radius * 0.52), t.light);
+      p(48 - radius + 6, cy + radius - 6, (radius - 6) * 2, 5, t.shade);
+
+      fillDisc(48 - radius - 2, cy + 4, 5, outline);
+      fillDisc(48 - radius - 2, cy + 4, 3, t.body);
+      fillDisc(48 + radius + 2, cy + 4, 5, outline);
+      fillDisc(48 + radius + 2, cy + 4, 3, t.body);
+      p(36, 80, 9, 6, outline);
+      p(51, 80, 9, 6, outline);
+      p(37, 81, 7, 4, t.shade);
+      p(52, 81, 7, 4, t.shade);
+
+      fillDisc(39, cy - 2, 4.5, outline);
+      fillDisc(57, cy - 2, 4.5, outline);
+      p(37, cy - 4, 2, 2, "#ffffff");
+      p(55, cy - 4, 2, 2, "#ffffff");
+      p(40, cy - 1, 1, 1, "#ffffff");
+      p(58, cy - 1, 1, 1, "#ffffff");
+
+      fillDisc(32, cy + 5, 3.5, t.cheek);
+      fillDisc(64, cy + 5, 3.5, t.cheek);
+
+      p(44, cy + 6, 8, 2, outline);
+      p(42, cy + 4, 2, 2, outline);
+      p(52, cy + 4, 2, 2, outline);
+
+      if (stageIndex >= 4) {
+        p(42, cy + 12, 5, 5, "#e11d48");
+        p(49, cy + 12, 5, 5, "#e11d48");
+        p(47, cy + 13, 2, 3, "#fde047");
+      }
+      if (stageIndex >= 5) {
+        p(72, 46, 10, 18, "#cbd5e1");
+        p(74, 42, 6, 4, "#94a3b8");
+        p(74, 48, 2, 14, "#ffffff");
+      }
+      if (stageIndex >= 7) {
+        p(10, 44, 16, 2, "#e0f2fe");
+        p(12, 46, 12, 4, "#fb7185");
+        p(14, 50, 8, 3, "#fb7185");
+        p(17, 53, 2, 9, "#e0f2fe");
+        p(13, 62, 10, 2, "#e0f2fe");
+      }
+      if (stageIndex >= 9) {
+        p(16, 22, 4, 4, "#facc15");
+        p(76, 22, 4, 4, "#facc15");
+        p(14, 72, 3, 3, "#fef08a");
+        p(80, 72, 3, 3, "#fef08a");
+      }
+      if (stageIndex >= 10) {
+        p(36, 12, 24, 8, "#facc15");
+        p(36, 8, 4, 4, "#facc15");
+        p(46, 6, 4, 6, "#facc15");
+        p(56, 8, 4, 4, "#facc15");
+        p(40, 15, 3, 3, "#e11d48");
+        p(47, 15, 3, 3, "#38bdf8");
+        p(53, 15, 3, 3, "#10b981");
+      }
+    }
+
+    // =========================================================================
+    // 7. カクテルグラス別・超高精細ドット絵イラスト描画（432x468・144x156グリッド・正解解放時のみ）
+    // =========================================================================
+    function drawCocktailPixelArt(canvas, cocktail) {
+      if (!canvas || !cocktail) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const p = (x, y, pw, ph, col) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.round(x) * 3, Math.round(y) * 3, Math.round(pw) * 3, Math.round(ph) * 3);
+      };
+
+      const fillDisc = (cx, cy, r, col) => {
+        ctx.fillStyle = col;
+        for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) {
+          const halfW = Math.round(Math.sqrt(Math.max(0, r * r - dy * dy)));
+          if (halfW > 0) {
+            ctx.fillRect((Math.round(cx) - halfW) * 3, (Math.round(cy) + dy) * 3, (halfW * 2) * 3, 3);
+          }
+        }
+      };
+
+      const glassOutline = "rgba(226, 232, 240, 0.92)";
+      const glassHighlight = "rgba(255, 255, 255, 0.72)";
+      const glassShade = "rgba(148, 163, 184, 0.45)";
+      const liq1 = cocktail.color || "#38bdf8";
+      const liq2 = cocktail.color2 || liq1;
+      const g = cocktail.glass.toLowerCase();
+      const style = cocktail.liquidStyle || "solid";
+
+      if (cocktail.straw) {
+        for (let i = 0; i < 56; i++) {
+          const sx = 88 + Math.floor(i * 0.25);
+          const sy = 10 + i;
+          p(sx, sy, 4, 1, "#e11d48");
+          p(sx + 1, sy, 2, 1, "#fda4af");
+        }
+      }
+
+      if (g.includes("martini") || g.includes("coupe")) {
+        p(22, 40, 100, 3, glassOutline);
+        p(26, 43, 92, 2, glassHighlight);
+
+        for (let row = 0; row < 42; row++) {
+          const y = 44 + row;
+          const halfW = Math.max(4, Math.round(46 - row * 1.02));
+          const leftX = 72 - halfW;
+          const width = halfW * 2;
+          p(leftX, y, 2, 1, glassOutline);
+          p(leftX + width - 2, y, 2, 1, glassOutline);
+
+          if (row >= 4 && row < 40) {
+            const innerX = leftX + 2;
+            const innerW = Math.max(2, width - 4);
+            const col = row > 22 ? liq2 : liq1;
+            p(innerX, y, innerW, 1, col);
+            if (innerW > 8) {
+              p(innerX + 4, y, 2, 1, "rgba(255,255,255,0.38)");
+            }
+          }
+        }
+        p(30, 48, 84, 2, "rgba(255,255,255,0.48)");
+
+        if (style.includes("foamy")) {
+          p(28, 44, 88, 6, "#fff1f2");
+          p(32, 50, 80, 2, "#ffe4e6");
+        }
+        if (style === "espresso") {
+          p(28, 44, 88, 6, "#d97706");
+          p(32, 50, 80, 2, "#b45309");
+          fillDisc(65, 47, 2, "#292524");
+          fillDisc(72, 46, 2, "#292524");
+          fillDisc(79, 47, 2, "#292524");
+        }
+
+        p(68, 86, 8, 44, glassOutline);
+        p(70, 86, 2, 44, glassHighlight);
+        p(74, 86, 2, 44, glassShade);
+        p(44, 130, 56, 3, glassOutline);
+        p(38, 133, 68, 4, glassOutline);
+        p(46, 131, 52, 2, glassHighlight);
+
+      } else if (g.includes("flute")) {
+        p(54, 22, 36, 2, glassOutline);
+        for (let row = 0; row < 74; row++) {
+          const y = 24 + row;
+          const taper = row > 52 ? Math.floor((row - 52) * 0.45) : 0;
+          const leftX = 54 + taper;
+          const width = Math.max(8, 36 - taper * 2);
+          p(leftX, y, 2, 1, glassOutline);
+          p(leftX + width - 2, y, 2, 1, glassOutline);
+          if (row >= 10 && row < 70) {
+            p(leftX + 2, y, width - 4, 1, liq1);
+          }
+        }
+        p(56, 34, 32, 2, "rgba(255,255,255,0.65)");
+        p(62, 38, 3, 50, "rgba(255,255,255,0.38)");
+        for (let b = 40; b <= 86; b += 6) {
+          p(70 + (b % 5), b, 2, 2, "#ffffff");
+          p(76 - (b % 4), b + 3, 1, 1, "#ffffff");
+        }
+        p(68, 98, 8, 32, glassOutline);
+        p(70, 98, 2, 32, glassHighlight);
+        p(46, 130, 52, 3, glassOutline);
+        p(42, 133, 60, 4, glassOutline);
+
+      } else if (g.includes("shooter")) {
+        p(48, 50, 48, 2, glassOutline);
+        p(48, 52, 2, 82, glassOutline);
+        p(94, 52, 2, 82, glassOutline);
+        p(48, 134, 48, 5, glassOutline);
+        p(50, 128, 44, 6, glassShade);
+
+        if (style === "b52") {
+          p(50, 62, 44, 22, cocktail.color3 || "#fef3c7");
+          p(50, 84, 44, 22, cocktail.color2 || "#d6ccc2");
+          p(50, 106, 44, 22, cocktail.color || "#292524");
+        } else {
+          p(50, 64, 44, 64, liq1);
+        }
+        p(54, 64, 3, 62, "rgba(255,255,255,0.38)");
+
+      } else if (g.includes("rocks") || g.includes("julep") || g.includes("tiki") || g.includes("sour")) {
+        const isTiki = g.includes("tiki");
+        const isJulep = g.includes("julep");
+        const bodyCol = isTiki ? "#78350f" : (isJulep ? "#cbd5e1" : glassOutline);
+
+        if (isTiki) {
+          p(40, 48, 64, 90, "#78350f");
+          p(44, 50, 56, 86, "#92400e");
+          p(44, 38, 56, 10, "#f8fafc");
+          p(50, 34, 44, 4, "#e2e8f0");
+          p(50, 64, 14, 8, "#451a03");
+          p(80, 64, 14, 8, "#451a03");
+          p(54, 66, 6, 4, "#fbbf24");
+          p(84, 66, 6, 4, "#fbbf24");
+          p(66, 76, 12, 12, "#451a03");
+          p(48, 96, 48, 14, "#451a03");
+          for (let tx = 52; tx <= 88; tx += 8) {
+            p(tx, 98, 4, 10, "#fde68a");
+          }
+        } else {
+          p(38, 54, 2, 78, bodyCol);
+          p(104, 54, 2, 78, bodyCol);
+          p(38, 132, 68, 5, bodyCol);
+          p(40, 126, 64, 6, glassShade);
+
+          p(40, 66, 64, 60, liq1);
+          if (cocktail.color2) {
+            if (style === "layered_white") {
+              p(40, 96, 64, 30, liq2);
+            } else {
+              p(40, 66, 64, 18, liq2);
+            }
+          }
+          if (style.includes("foamy") || style === "continental") {
+            p(40, 58, 64, 10, "#fefce8");
+            if (style === "continental") {
+              p(40, 66, 64, 6, "#881337");
+            }
+          }
+          if (cocktail.ice.toLowerCase().includes("crushed")) {
+            p(42, 48, 60, 16, "#f1f5f9");
+            p(48, 44, 48, 6, "#ffffff");
+          } else if (!cocktail.ice.toLowerCase().includes("none")) {
+            p(46, 68, 20, 20, "rgba(255,255,255,0.42)");
+            p(48, 70, 16, 2, "rgba(255,255,255,0.78)");
+            p(72, 74, 22, 22, "rgba(255,255,255,0.34)");
+            p(74, 76, 18, 2, "rgba(255,255,255,0.68)");
+          }
+          p(44, 66, 3, 58, "rgba(255,255,255,0.34)");
+        }
+
+      } else {
+        const isCopper = g.includes("copper");
+        const frameCol = isCopper ? "#ea580c" : glassOutline;
+        p(42, 30, 2, 102, frameCol);
+        p(100, 30, 2, 102, frameCol);
+        p(42, 132, 60, 5, frameCol);
+
+        if (isCopper) {
+          p(44, 34, 56, 98, "#c2410c");
+          p(48, 34, 12, 98, "#ea580c");
+          p(52, 34, 4, 98, "#fb923c");
+          p(102, 50, 14, 6, "#ea580c");
+          p(112, 56, 6, 44, "#ea580c");
+          p(102, 100, 14, 6, "#ea580c");
+          p(46, 28, 52, 8, "#f8fafc");
+        } else {
+          p(44, 126, 56, 6, glassShade);
+          p(44, 42, 56, 84, liq1);
+          if (cocktail.color2) {
+            if (style === "sunrise") {
+              p(44, 92, 56, 16, "#f97316");
+              p(44, 108, 56, 18, liq2);
+            } else if (style === "dark_stormy") {
+              p(44, 42, 56, 28, liq2);
+            } else {
+              p(44, 88, 56, 38, liq2);
+            }
+          }
+          if (cocktail.ice.toLowerCase().includes("crushed")) {
+            p(44, 30, 56, 14, "#f8fafc");
+            p(50, 26, 44, 6, "#ffffff");
+          } else {
+            p(48, 46, 18, 18, "rgba(255,255,255,0.42)");
+            p(50, 48, 14, 2, "rgba(255,255,255,0.75)");
+            p(72, 54, 20, 20, "rgba(255,255,255,0.34)");
+            p(52, 76, 20, 20, "rgba(255,255,255,0.3)");
+            p(74, 92, 18, 18, "rgba(255,255,255,0.28)");
+          }
+          if (style === "fizzy" || style === "mint") {
+            for (let by = 48; by <= 116; by += 8) {
+              p(58 + (by % 6), by, 2, 2, "#ffffff");
+              p(84 - (by % 5), by + 4, 2, 2, "#ffffff");
+            }
+          }
+          p(48, 42, 3, 82, "rgba(255,255,255,0.35)");
+        }
+      }
+
+      const garn = cocktail.garnish.toLowerCase();
+      if (garn.includes("salt rim")) {
+        p(24, 38, 96, 4, "#ffffff");
+      } else if (garn.includes("sugar rim")) {
+        p(24, 38, 96, 4, "#fef3c7");
+      }
+
+      if (garn.includes("lime")) {
+        fillDisc(104, 35, 10, "#4d7c0f");
+        fillDisc(104, 35, 8, "#a3e635");
+        fillDisc(104, 35, 5, "#ecfccb");
+        p(103, 28, 2, 14, "#a3e635");
+        p(97, 34, 14, 2, "#a3e635");
+      } else if (garn.includes("lemon spiral")) {
+        p(98, 26, 12, 6, "#facc15");
+        p(108, 30, 6, 14, "#eab308");
+        p(112, 44, 6, 14, "#facc15");
+        p(108, 58, 6, 12, "#eab308");
+      } else if (garn.includes("lemon") || garn.includes("orange") || garn.includes("grapefruit")) {
+        const outerCol = garn.includes("grapefruit") ? "#f43f5e" : (garn.includes("orange") ? "#ea580c" : "#eab308");
+        const innerCol = garn.includes("grapefruit") ? "#fda4af" : (garn.includes("orange") ? "#fdba74" : "#fef08a");
+        fillDisc(104, 35, 10, outerCol);
+        fillDisc(104, 35, 8, innerCol);
+        p(103, 28, 2, 14, outerCol);
+        p(97, 34, 14, 2, outerCol);
+      } else if (garn.includes("cherry") || garn.includes("raspberry") || garn.includes("blackberry")) {
+        const berryCol = garn.includes("blackberry") ? "#3b0764" : "#e11d48";
+        fillDisc(72, 36, 6, berryCol);
+        p(69, 33, 3, 3, "#fda4af");
+        if (garn.includes("cherry")) {
+          p(72, 20, 2, 10, "#881337");
+          p(74, 16, 4, 4, "#881337");
+        }
+      } else if (garn.includes("mint") || garn.includes("basil") || garn.includes("celery")) {
+        p(54, 18, 16, 12, "#16a34a");
+        p(66, 14, 16, 12, "#22c55e");
+        p(58, 22, 10, 3, "#86efac");
+        p(70, 18, 10, 3, "#bbf7d0");
+        if (garn.includes("celery")) {
+          p(84, 12, 8, 44, "#4ade80");
+          p(80, 8, 16, 8, "#16a34a");
+        }
+      } else if (garn.includes("pineapple")) {
+        p(94, 16, 18, 24, "#facc15");
+        p(96, 18, 14, 20, "#fef08a");
+        p(98, 12, 12, 6, "#16a34a");
+        fillDisc(91, 33, 5, "#e11d48");
+      } else if (garn.includes("olive")) {
+        p(48, 28, 48, 2, "#cbd5e1");
+        fillDisc(67, 47, 5, "#65a30d");
+        p(65, 45, 3, 3, "#dc2626");
+        fillDisc(79, 51, 5, "#65a30d");
+        p(77, 49, 3, 3, "#dc2626");
+      }
+    }
+
+    // =========================================================================
+    // 8. UI更新・レンダリング・クイックページ選択パネル・モーダル操作
+    // =========================================================================
+    function updateTopConsole() {
+      const tama = getTamaStatus();
+      document.getElementById("tamaNameLabel").textContent = `No.${tama.monster.id} ${tama.monster.name}`;
+      document.getElementById("dexCountLabel").textContent = `${state.unlockedMonsters.length}/${MONSTER_DEX.length}`;
+      document.getElementById("tamaStageLabel").textContent =
+        tama.toNext > 0
+          ? `6回正解ごとに形態変化！次の形態まであと ${tama.toNext} EXP`
+          : `最大形態到達！あと ${66 - tama.currentCycleExp} EXPで図鑑登録`;
+      document.getElementById("tamaPhaseText").textContent = `形態 ${tama.stageIndex + 1}/11（${tama.stageTitle}）`;
+      document.getElementById("tamaExpText").textContent =
+        `EXP: ${tama.currentCycleExp}/66 (総EXP: ${state.totalExp}・合格: ${state.earnedCocktailIds.length}/66)`;
+
+      const pct = Math.min(100, Math.round((tama.currentCycleExp / 66) * 100));
+      document.getElementById("tamaExpBar").style.width = `${pct}%`;
+
+      drawMonsterSprite(document.getElementById("tamaCanvas"), tama.monster.id, tama.stageIndex);
+
+      const viewBtn = document.getElementById("viewModeBtn");
+      viewBtn.textContent = state.viewMode === "single" ? "📇 表示: 1枚ずつ" : "📜 表示: 全66枚一覧";
+
+      const sel = document.getElementById("cardJumpSelect");
+      sel.innerHTML = state.deckOrder.map((cid, idx) => {
+        const c = COCKTAILS.find(item => item.id === cid);
+        const card = state.cards[cid];
+        const mark = card?.perfect ? "✅" : (card?.checked ? "📝" : "⬜");
+        return `<option value="${idx}" ${idx === state.currentDeckPos ? "selected" : ""}>${mark} ${idx + 1}. ${c.name} (${c.page})</option>`;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildCardHtml(cocktail, deckIndex) {
+      const card = state.cards[cocktail.id];
+      const res = card.results;
+      const showFeedback = card.checked && !card.hideAnswers && res;
+
+      const clsFor = (boolVal) => {
+        if (!showFeedback) return "";
+        return boolVal ? "is-correct" : "is-wrong";
+      };
+
+      let rowsHtml = "";
+      for (let i = 0; i < 10; i++) {
+        const ing = card.ingredients[i] || { name: "", ml: "" };
+        let nameCls = "";
+        let mlCls = "";
+        if (showFeedback && res.ingRows[i]) {
+          if (res.ingRows[i].nameStatus === "correct") nameCls = "is-correct";
+          else if (res.ingRows[i].nameStatus === "wrong") nameCls = "is-wrong";
+
+          if (res.ingRows[i].mlStatus === "correct") mlCls = "is-correct";
+          else if (res.ingRows[i].mlStatus === "wrong") mlCls = "is-wrong";
+        }
+
+        rowsHtml += `
+          <div class="ing-row">
+            <input type="text" class="quiz-input ${nameCls}" placeholder="材料 ${i + 1}"
+              value="${escapeHtml(ing.name)}"
+              oninput="updateIngredientField(${cocktail.id}, ${i}, 'name', this.value)" />
+            <input type="text" class="quiz-input text-center ${mlCls}" placeholder="MLS / 量"
+              value="${escapeHtml(ing.ml)}"
+              oninput="updateIngredientField(${cocktail.id}, ${i}, 'ml', this.value)" />
+            <div class="row-btn-group">
+              <button type="button" class="row-shift-btn" title="${i + 1}行目を消して1段上に詰める" onclick="shiftRowUp(${cocktail.id}, ${i})">🔼</button>
+              <button type="button" class="row-shift-btn" title="${i + 1}行目以降を1段下にずらして空欄を作る" onclick="shiftRowDown(${cocktail.id}, ${i})">🔽</button>
+              <button type="button" class="row-shift-btn clear-row" title="${i + 1}行目の入力を消す" onclick="clearIngredientRow(${cocktail.id}, ${i})">✕</button>
+            </div>
+          </div>
+        `;
+      }
+
+      let resultPanelHtml = "";
+      if (showFeedback) {
+        const bannerStyle = card.perfect
+          ? "background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.5); color: #a7f3d0;"
+          : "background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.5); color: #fde68a;";
+        const titleText = card.perfect
+          ? `🎉 パーフェクト！（${res.score} / ${res.maxScore} 点）`
+          : `👍 もう少し！（${res.score} / ${res.maxScore} 点）`;
+
+        const ansIngList = cocktail.ingredients.map(item => `
+          <div class="flex items-center justify-between py-1 border-b border-zinc-800/80 last:border-none text-xs">
+            <span class="font-bold text-zinc-100">${escapeHtml(item.name)}</span>
+            <span class="font-extrabold text-amber-300">${escapeHtml(item.ml)}</span>
+          </div>
+        `).join("");
+
+        resultPanelHtml = `
+          <div class="mt-4 pt-4 border-t border-zinc-800 space-y-3">
+            <div class="p-3 rounded-xl border flex items-center justify-between text-xs font-extrabold" style="${bannerStyle}">
+              <span>${titleText}</span>
+              <span>STRAW: ${cocktail.straw ? "あり" : "なし"}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-zinc-400">GLASS</div>
+                <div class="font-extrabold text-zinc-100 mt-0.5">${escapeHtml(cocktail.glass)}</div>
+              </div>
+              <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-zinc-400">ICE</div>
+                <div class="font-extrabold text-zinc-100 mt-0.5">${escapeHtml(cocktail.ice)}</div>
+              </div>
+              <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-zinc-400">METHOD</div>
+                <div class="font-extrabold text-zinc-100 mt-0.5">${escapeHtml(cocktail.method)}</div>
+              </div>
+              <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-zinc-400">GARNISH / STRAW</div>
+                <div class="font-extrabold text-zinc-100 mt-0.5">${escapeHtml(cocktail.garnish)}（ストロー: ${cocktail.straw ? "あり" : "なし"}）</div>
+              </div>
+            </div>
+
+            <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-3">
+              <div class="text-[10px] font-bold text-zinc-400 mb-1">正解の INGREDIENTS & MLS</div>
+              ${ansIngList}
+            </div>
+
+            <div class="bg-amber-950/25 border border-amber-700/40 rounded-xl p-3 text-xs text-amber-100 leading-relaxed">
+              💡 <span class="font-bold">暗記メモ：</span>${escapeHtml(cocktail.memo)}
+            </div>
+
+            <div class="bg-sky-950/25 border border-sky-700/40 rounded-xl p-3 text-xs text-sky-100 leading-relaxed">
+              📜 <span class="font-bold">名前の由来：</span>${escapeHtml(cocktail.origin)}
+            </div>
+
+            <div class="bg-emerald-950/25 border border-emerald-700/40 rounded-xl p-3 text-xs text-emerald-100 leading-relaxed">
+              ✨ <span class="font-bold">味と覚え方のコツ：</span>${escapeHtml(cocktail.tips)}
+            </div>
+          </div>
+        `;
+      }
+
+      const cardStatusCls = card.perfect ? "card-perfect" : (card.checked ? "card-checked" : "");
+      const strawBorderCls = showFeedback ? (res.straw ? "border-emerald-500 p-1 rounded-xl" : "border-rose-500 p-1 rounded-xl border") : "";
+
+      const imageBoxContent = card.unlockedImage
+        ? `<canvas id="cocktailCanvas_${cocktail.id}" width="432" height="468" class="pixel-canvas w-[72px] h-[78px]"></canvas>
+           <span class="text-[9px] font-bold text-emerald-300 mt-0.5">解放済</span>`
+        : `<div class="text-2xl font-black text-zinc-500">?</div>
+           <span class="text-[9px] font-bold text-zinc-500 mt-1 text-center px-1">正解で解放</span>`;
+
+      return `
+        <section id="cardSection_${cocktail.id}" class="cocktail-card ${cardStatusCls} p-4">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" onclick="openPagePickerModal()"
+                  class="px-2 py-0.5 rounded-md bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[10px] font-extrabold text-amber-300">
+                  #${deckIndex + 1} / 66・${cocktail.page} ▾
+                </button>
+                ${state.earnedCocktailIds.includes(cocktail.id)
+                  ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">★ 合格記録済</span>`
+                  : ""}
+              </div>
+              <h2 class="text-lg sm:text-xl font-black tracking-tight text-white mt-1.5 break-words">${escapeHtml(cocktail.name)}</h2>
+            </div>
+
+            <div class="pixel-art-box">
+              ${imageBoxContent}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="field-label">GLASS（グラス）</label>
+                <input type="text" class="quiz-input ${clsFor(res?.glass)}" placeholder="例: Highball / Rocks"
+                  value="${escapeHtml(card.glass)}"
+                  oninput="updateCardField(${cocktail.id}, 'glass', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">ICE（氷）</label>
+                <input type="text" class="quiz-input ${clsFor(res?.ice)}" placeholder="例: Cubed / Crushed / None"
+                  value="${escapeHtml(card.ice)}"
+                  oninput="updateCardField(${cocktail.id}, 'ice', this.value)" />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label">METHOD（技法）</label>
+              <input type="text" class="quiz-input ${clsFor(res?.method)}" placeholder="例: Build / Shake & Fine Strain"
+                value="${escapeHtml(card.method)}"
+                oninput="updateCardField(${cocktail.id}, 'method', this.value)" />
+            </div>
+
+            <div>
+              <div class="ing-header">
+                <span class="field-label" style="margin-bottom:0;">INGREDIENTS（材料・10行）</span>
+                <span class="field-label" style="margin-bottom:0;">MLS / 分量</span>
+                <span class="field-label" style="margin-bottom:0;text-align:center;">移動 / 消去</span>
+              </div>
+              ${rowsHtml}
+            </div>
+
+            <div>
+              <label class="field-label">GARNISH（飾り）</label>
+              <input type="text" class="quiz-input ${clsFor(res?.garnish)}" placeholder="例: Lime Wedge / None"
+                value="${escapeHtml(card.garnish)}"
+                oninput="updateCardField(${cocktail.id}, 'garnish', this.value)" />
+            </div>
+
+            <div>
+              <label class="field-label">🥤 STRAW（ストロー）</label>
+              <div class="flex gap-2 ${strawBorderCls}">
+                <button type="button" class="straw-btn ${card.straw === true ? "active-yes" : ""}"
+                  onclick="setStrawChoice(${cocktail.id}, true)">あり</button>
+                <button type="button" class="straw-btn ${card.straw === false ? "active-no" : ""}"
+                  onclick="setStrawChoice(${cocktail.id}, false)">なし</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 mt-4">
+            <button type="button" onclick="checkAnswer(${cocktail.id})"
+              class="flex-1 py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 text-xs sm:text-sm font-black shadow-lg">
+              ✨ 答え合わせ
+            </button>
+            <button type="button" onclick="toggleHideAnswers(${cocktail.id})"
+              class="py-3 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-zinc-700 text-zinc-200 text-xs font-bold">
+              ${card.hideAnswers ? "👀 答え表示" : "🙈 答え隠す"}
+            </button>
+            <button type="button" onclick="resetSingleCard(${cocktail.id})"
+              class="py-3 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-zinc-700 text-zinc-200 text-xs font-bold">
+              ↺ リセット
+            </button>
+          </div>
+
+          ${resultPanelHtml}
+        </section>
+      `;
+    }
+
+    function renderCards() {
+      const container = document.getElementById("cardsContainer");
+      const navTop = document.getElementById("singleNavTop");
+      const navBottom = document.getElementById("singleNavBottom");
+
+      if (state.viewMode === "single") {
+        navTop.classList.remove("hidden");
+        navBottom.classList.remove("hidden");
+        const cid = state.deckOrder[state.currentDeckPos];
+        const cocktail = COCKTAILS.find(c => c.id === cid) || COCKTAILS[0];
+        document.getElementById("singleProgressText").textContent =
+          `📑 ${state.currentDeckPos + 1} / 66（${cocktail.page}）▾`;
+        container.innerHTML = buildCardHtml(cocktail, state.currentDeckPos);
+        if (state.cards[cocktail.id]?.unlockedImage) {
+          drawCocktailPixelArt(document.getElementById(`cocktailCanvas_${cocktail.id}`), cocktail);
+        }
+      } else {
+        navTop.classList.add("hidden");
+        navBottom.classList.add("hidden");
+        container.innerHTML = state.deckOrder.map((cid, idx) => {
+          const cocktail = COCKTAILS.find(c => c.id === cid);
+          return buildCardHtml(cocktail, idx);
+        }).join("");
+        state.deckOrder.forEach(cid => {
+          if (state.cards[cid]?.unlockedImage) {
+            const cocktail = COCKTAILS.find(c => c.id === cid);
+            drawCocktailPixelArt(document.getElementById(`cocktailCanvas_${cid}`), cocktail);
+          }
+        });
+      }
+    }
+
+    // Page & Cocktail Quick Picker Panel
+    function openPagePickerModal() {
+      renderPagePickerContent();
+      document.getElementById("pagePickerModal").classList.remove("hidden");
+    }
+
+    function closePagePickerModal() {
+      document.getElementById("pagePickerModal").classList.add("hidden");
+    }
+
+    function setPickerTab(tab) {
+      pickerTabMode = tab;
+      const btnPages = document.getElementById("pickerTabPages");
+      const btnAll = document.getElementById("pickerTabAll");
+      if (tab === "pages") {
+        btnPages.className = "flex-1 py-2 rounded-xl bg-amber-500 text-zinc-950 text-xs font-extrabold";
+        btnAll.className = "flex-1 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold";
+      } else {
+        btnPages.className = "flex-1 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold";
+        btnAll.className = "flex-1 py-2 rounded-xl bg-amber-500 text-zinc-950 text-xs font-extrabold";
+      }
+      renderPagePickerContent();
+    }
+
+    function selectCocktailFromPanel(cocktailId) {
+      let deckIdx = state.deckOrder.indexOf(cocktailId);
+      if (deckIdx === -1) deckIdx = 0;
+      state.currentDeckPos = deckIdx;
+      saveState();
+      updateTopConsole();
+      renderCards();
+      closePagePickerModal();
+
+      if (state.viewMode === "all") {
+        const el = document.getElementById(`cardSection_${cocktailId}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function renderPagePickerContent() {
+      const container = document.getElementById("pagePickerContent");
+      const activeCid = state.deckOrder[state.currentDeckPos];
+
+      if (pickerTabMode === "pages") {
+        const pageGroups = [];
+        for (let i = 0; i < COCKTAILS.length; i += 3) {
+          const slice = COCKTAILS.slice(i, i + 3);
+          pageGroups.push({ page: slice[0].page, items: slice });
+        }
+
+        container.innerHTML = pageGroups.map(grp => {
+          const hasActive = grp.items.some(item => item.id === activeCid);
+          const allCleared = grp.items.every(item => state.cards[item.id]?.perfect || state.earnedCocktailIds.includes(item.id));
+          const borderCls = hasActive
+            ? "border-amber-500 bg-amber-500/10"
+            : (allCleared ? "border-emerald-500/40 bg-zinc-950" : "border-zinc-800 bg-zinc-950");
+
+          const buttonsHtml = grp.items.map(item => {
+            const cState = state.cards[item.id];
+            const isCurrent = item.id === activeCid;
+            const isDone = cState?.perfect || state.earnedCocktailIds.includes(item.id);
+            const btnStyle = isCurrent
+              ? "bg-amber-500 text-zinc-950 font-black border-amber-400"
+              : (isDone
+                ? "bg-emerald-950/70 text-emerald-200 border-emerald-600/50 font-bold"
+                : "bg-zinc-900 text-zinc-200 border-zinc-700/80 font-semibold");
+            const badge = isDone ? "✅" : `${item.id}.`;
+            return `
+              <button type="button" onclick="selectCocktailFromPanel(${item.id})"
+                class="w-full text-left px-2.5 py-2 rounded-lg border text-[11px] truncate transition active:scale-95 ${btnStyle}">
+                <span class="mr-1">${badge}</span>${escapeHtml(item.name)}
+              </button>
+            `;
+          }).join("");
+
+          return `
+            <div class="rounded-xl border ${borderCls} p-2.5">
+              <div class="flex items-center justify-between mb-2">
+                <button type="button" onclick="selectCocktailFromPanel(${grp.items[0].id})"
+                  class="text-xs font-black ${hasActive ? "text-amber-300" : "text-zinc-200"} flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-zinc-800 text-amber-300">${grp.page}</span>
+                  <span>（#${grp.items[0].id}〜#${grp.items[grp.items.length - 1].id}）</span>
+                </button>
+                <span class="text-[10px] font-bold ${allCleared ? "text-emerald-400" : "text-zinc-500"}">
+                  ${allCleared ? "★ ページ制覇" : "タップで移動"}
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                ${buttonsHtml}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        container.innerHTML = `
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            ${state.deckOrder.map((cid, idx) => {
+              const c = COCKTAILS.find(item => item.id === cid);
+              const cState = state.cards[cid];
+              const isCurrent = idx === state.currentDeckPos;
+              const isDone = cState?.perfect || state.earnedCocktailIds.includes(cid);
+              const cls = isCurrent
+                ? "bg-amber-500 text-zinc-950 border-amber-300 font-black"
+                : (isDone
+                  ? "bg-emerald-950/80 text-emerald-200 border-emerald-500/60 font-extrabold"
+                  : (cState?.checked
+                    ? "bg-amber-950/40 text-amber-200 border-amber-700/50 font-bold"
+                    : "bg-zinc-950 text-zinc-200 border-zinc-800 font-bold"));
+              return `
+                <button type="button" onclick="selectCocktailFromPanel(${cid})" title="${escapeHtml(c.name)} (${c.page})"
+                  class="cocktail-name-tile active:scale-95 transition ${cls}">
+                  <div class="cocktail-name-label">${escapeHtml(c.name)}</div>
+                  <div class="text-[9px] opacity-75 mt-0.5 leading-none">${c.page}</div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+    }
+
+    // Input State Handlers
+    function updateCardField(cocktailId, field, value) {
+      const card = state.cards[cocktailId];
+      if (!card) return;
+      card[field] = value;
+      saveState();
+    }
+
+    function updateIngredientField(cocktailId, rowIndex, prop, value) {
+      const card = state.cards[cocktailId];
+      if (!card || !card.ingredients[rowIndex]) return;
+      card.ingredients[rowIndex][prop] = value;
+      saveState();
+    }
+
+    function setStrawChoice(cocktailId, val) {
+      const card = state.cards[cocktailId];
+      if (!card) return;
+      card.straw = val;
+      saveState();
+      renderCards();
+    }
+
+    // Navigation & Deck Controls
+    function prevCard() {
+      state.currentDeckPos = (state.currentDeckPos - 1 + state.deckOrder.length) % state.deckOrder.length;
+      saveState();
+      updateTopConsole();
+      renderCards();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function nextCard() {
+      state.currentDeckPos = (state.currentDeckPos + 1) % state.deckOrder.length;
+      saveState();
+      updateTopConsole();
+      renderCards();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function jumpToDeckIndex(idxStr) {
+      const idx = parseInt(idxStr, 10);
+      if (!isNaN(idx) && idx >= 0 && idx < state.deckOrder.length) {
+        state.currentDeckPos = idx;
+        saveState();
+        updateTopConsole();
+        renderCards();
+      }
+    }
+
+    function toggleTopMenu() {
+      const panel = document.getElementById("topMenuPanel");
+      const btn = document.getElementById("toggleMenuBtn");
+      const isHidden = panel.classList.contains("hidden");
+      if (isHidden) {
+        panel.classList.remove("hidden");
+        btn.textContent = "▲ 閉じる";
+      } else {
+        panel.classList.add("hidden");
+        btn.textContent = "▼ メニュー";
+      }
+    }
+
+    function toggleViewMode() {
+      state.viewMode = state.viewMode === "single" ? "all" : "single";
+      saveState();
+      updateTopConsole();
+      renderCards();
+    }
+
+    function shuffleDeck() {
+      const arr = [...state.deckOrder];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.deckOrder = arr;
+      state.currentDeckPos = 0;
+      saveState();
+      updateTopConsole();
+      renderCards();
+      showToast("🔀 出題順をシャッフルしました！");
+    }
+
+    function resetOrderToDefault() {
+      state.deckOrder = COCKTAILS.map(c => c.id);
+      state.currentDeckPos = 0;
+      saveState();
+      updateTopConsole();
+      renderCards();
+      showToast("🔢 p.310〜331の元の順番に戻しました！");
+    }
+
+    // Modals
+    function openDexModal() {
+      const grid = document.getElementById("dexGrid");
+      grid.innerHTML = MONSTER_DEX.map(mon => {
+        const unlocked = state.unlockedMonsters.includes(mon.id);
+        return `
+          <div class="rounded-2xl border ${unlocked ? "bg-zinc-950 border-amber-500/50" : "bg-zinc-950/60 border-zinc-800"} p-3 flex items-center gap-3">
+            <div class="tama-lcd w-14 h-14 flex items-center justify-center shrink-0">
+              ${unlocked
+                ? `<canvas id="dexMonCanvas_${mon.id}" width="288" height="288" class="pixel-canvas w-12 h-12"></canvas>`
+                : `<span class="text-lg font-black text-zinc-800">?</span>`}
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold ${unlocked ? "text-amber-300" : "text-zinc-500"}">
+                No.${mon.id} ${unlocked ? mon.name : "？？？"}
+              </div>
+              <div class="text-[10px] font-bold text-emerald-400 mt-0.5">
+                ${unlocked ? mon.title : `${mon.id * 66} EXP到達で解放`}
+              </div>
+              <p class="text-[11px] text-zinc-400 mt-1 leading-snug">
+                ${unlocked ? mon.desc : "66種すべて正解すると図鑑に登録されます。"}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("dexModal").classList.remove("hidden");
+      MONSTER_DEX.forEach(mon => {
+        if (state.unlockedMonsters.includes(mon.id)) {
+          drawMonsterSprite(document.getElementById(`dexMonCanvas_${mon.id}`), mon.id, 10);
+        }
+      });
+    }
+
+    function closeDexModal() {
+      document.getElementById("dexModal").classList.add("hidden");
+    }
+
+    function openBackupModal() {
+      const payload = {
+        e: state.totalExp,
+        c: state.earnedCocktailIds,
+        m: state.unlockedMonsters
+      };
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      document.getElementById("backupSummaryText").textContent =
+        `現在の総EXP: ${state.totalExp} ／ 合格カクテル数: ${state.earnedCocktailIds.length}種 ／ 図鑑: ${state.unlockedMonsters.length}体`;
+      document.getElementById("exportCodeInput").value = code;
+      document.getElementById("importCodeInput").value = "";
+      document.getElementById("backupModal").classList.remove("hidden");
+    }
+
+    function closeBackupModal() {
+      document.getElementById("backupModal").classList.add("hidden");
+    }
+
+    function copyBackupCode() {
+      const inp = document.getElementById("exportCodeInput");
+      inp.select();
+      inp.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast("📋 引き継ぎコードをコピーしました！");
+      } catch (e) {
+        showToast("コードを選択してコピーしてください");
+      }
+    }
+
+    function importBackupCode() {
+      const raw = document.getElementById("importCodeInput").value.trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (typeof parsed.e === "number") {
+          state.totalExp = Math.max(state.totalExp, parsed.e);
+        }
+        if (Array.isArray(parsed.c)) {
+          state.earnedCocktailIds = Array.from(new Set([...state.earnedCocktailIds, ...parsed.c]));
+        }
+        if (Array.isArray(parsed.m)) {
+          state.unlockedMonsters = Array.from(new Set([...state.unlockedMonsters, ...parsed.m]));
+        }
+        saveState();
+        updateTopConsole();
+        renderCards();
+        closeBackupModal();
+        showToast(`✨ 復元完了！総EXP: ${state.totalExp}`);
+      } catch (e) {
+        showToast("⚠️ コードの形式が正しくありません");
+      }
+    }
+
+    function openResetAllModal() {
+      document.getElementById("resetAllModal").classList.remove("hidden");
+    }
+
+    function closeResetAllModal() {
+      document.getElementById("resetAllModal").classList.add("hidden");
+    }
+
+    function confirmResetAllInputs() {
+      COCKTAILS.forEach(c => {
+        state.cards[c.id] = createDefaultCardState();
+      });
+      saveState();
+      updateTopConsole();
+      renderCards();
+      closeResetAllModal();
+      showToast("↺ 全カードの入力欄と画像をリセットしました（EXPは保護済）");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2800);
+    }
+
+    // Boot
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      updateTopConsole();
+      renderCards();
+    });
+  </script>
+</body>
+</html>
